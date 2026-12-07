@@ -1,6 +1,134 @@
 {
- "generatedAt": "2026-12-07T09:21:32.721Z",
+ "generatedAt": "2026-12-07T09:24:12.376Z",
  "commits": [
+  {
+   "hash": "1f1727e",
+   "date": "2026-12-07T11:24:03+02:00",
+   "subject": "feat: nädalaraporti küpsisevaba liiklus ja consent-tõlgendus",
+   "files": [
+    {
+     "s": "M",
+     "p": "AGENTS.md"
+    },
+    {
+     "s": "M",
+     "p": "app/(et)/blog/[slug]/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/(et)/blog/data.ts"
+    },
+    {
+     "s": "M",
+     "p": "app/(et)/blog/posts.generated.ts"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/koristusteenus/_template/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/koristusteenus/kaubanduspindade-koristus/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/koristusteenus/kontori-koristus/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/koristusteenus/koolide-koristamine/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/koristusteenus/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/koristusteenus/tootmishoonete-koristus/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/koristusteenus/valikoristus/_components/OutdoorServicePage.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/_pages/puhastusteenused/suurpuhastus/layout.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/components/Footer.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/components/RelatedServices.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/components/ServiceColumns.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/spsadmn/raportid/[id]/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "data/gbp-calendar.json"
+    },
+    {
+     "s": "M",
+     "p": "data/git-history.json"
+    },
+    {
+     "s": "A",
+     "p": "lib/__tests__/reporting-ai-visibility-status.test.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/__tests__/reporting-forms-filter.test.ts"
+    },
+    {
+     "s": "A",
+     "p": "lib/__tests__/reporting-gsc-breakdown.test.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/__tests__/reporting-insights-seo.test.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/metadata-registry.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/pages/definitions/hoolduskoristus.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/reporting/email-html.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/reporting/forms.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/reporting/gsc.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/reporting/insights.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/reporting/keyword-families.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/reporting/llm.ts"
+    }
+   ],
+   "filesTruncated": true
+  },
   {
    "hash": "c05a7dd",
    "date": "2026-11-26T13:45:53+02:00",
