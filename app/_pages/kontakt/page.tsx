@@ -166,7 +166,7 @@ export function KontaktPageView({ locale }: { locale: Locale }) {
                 }}
               >
                 <h1 className="text-[clamp(28px,4.2vw,56px)] leading-[1.12] -tracking-[1px] mb-[18px]" style={{ fontFamily: 'var(--font-sans)', fontWeight: 400, color: 'white' }}>
-                  {t.h1Line1}
+                  {t.h1Line1}{" "}
                   {t.h1Line2 ? (
                     <>
                       <br />

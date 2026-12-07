@@ -102,7 +102,7 @@ export default function ReviewsPageContent({ locale, categories, text }: Props) 
               }}
             >
               <h1 className="text-[clamp(28px,4.2vw,56px)] font-bold text-white leading-[1.12] mb-[18px]">
-                {text.heroLine1}
+                {text.heroLine1}{" "}
                 <br />
                 <span className="text-[#3abeff]">{text.heroLine2}</span>
               </h1>

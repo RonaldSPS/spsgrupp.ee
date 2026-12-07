@@ -89,7 +89,7 @@ export function SpsGruppPageView({ locale }: { locale: Locale }) {
               }}
             >
               <h1 className="text-[clamp(28px,4.2vw,56px)] font-bold text-white leading-[1.12] -tracking-[1px] mb-[18px]">
-                {t.h1Line1}
+                {t.h1Line1}{" "}
                 {t.h1Line2 ? (
                   <>
                     <br />

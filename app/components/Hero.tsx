@@ -55,7 +55,7 @@ export default function Hero() {
               className="text-[clamp(28px,4.2vw,56px)] leading-[1.12] -tracking-[1px] mb-[18px]"
               style={{ fontFamily: "var(--font-sans)", fontWeight: 400, color: "white" }}
             >
-              {t("heading1")}
+              {t("heading1")}{" "}
               <br />
               <span className="text-[#3abeff]" style={{ fontWeight: 600 }}>
                 {t("heading2")}
