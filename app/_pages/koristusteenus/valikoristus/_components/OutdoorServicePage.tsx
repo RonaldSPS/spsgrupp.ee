@@ -124,7 +124,7 @@ export default function OutdoorServicePage({ data, locale, tooprotsess }: { data
               }}
             >
               <h1 className="text-[clamp(28px,4.2vw,56px)] font-bold text-white leading-[1.12] mb-[18px]">
-                {data.title}
+                {data.title}{" "}
                 <br />
                 <span className="text-[#3abeff]">{data.titleAccent}</span>
               </h1>

@@ -295,6 +295,12 @@ export default function ReportDetailPage() {
             </Card>
           </>
         )}
+        {s.pageViews && (
+          <Card label="Lehevaatamised (küpsisevaba)" value={String(s.pageViews.current.views)}>
+            <Delta cur={s.pageViews.current.views} prev={s.pageViews.previous.views} />
+            <span className="text-[#5a6474]"> · {s.pageViews.current.visitors} külastajat</span>
+          </Card>
+        )}
         {s.ads?.available && (
           <Card label="Ads kulu" value={fmtMoney(s.ads.totals.cost)}>
             <span className="text-[#5a6474]">
@@ -453,6 +459,12 @@ export default function ReportDetailPage() {
       <GeoGridSection geogrid={s.geogrid} />
 
       {/* AI-nähtavus: kas AI-otsingud SPS-i soovitavad (12 fikseeritud päringut, ai-visibility.ts) */}
+      {s.aiVisibilityStatus === "skipped_no_keys" && !(s.aiVisibility && s.aiVisibility.providers.length > 0) && (
+        <div className="bg-white rounded-2xl p-6 mb-6">
+          <h2 className="text-[18px] font-bold text-[#17345a] mb-1">AI-nähtavus</h2>
+          <p className="text-[15px] text-[#5a6474]">AI-nähtavuse mõõtmine jäeti vahele — API võtmed puuduvad</p>
+        </div>
+      )}
       {s.aiVisibility && s.aiVisibility.providers.length > 0 && (
         <div className="bg-white rounded-2xl p-6 mb-6 overflow-x-auto">
           <h2 className="text-[18px] font-bold text-[#17345a] mb-1">AI-nähtavus — kas AI-otsingud SPS-i soovitavad?</h2>
@@ -864,6 +876,39 @@ export default function ReportDetailPage() {
                   <tr key={p.path} className="border-b border-[#f4f6f9] last:border-0">
                     <td className="py-1.5 pr-3 text-[#17345a] break-all">{p.path}</td>
                     <td className="py-1.5 text-right w-16">{Math.round(p.sessions)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Küpsisevaba liiklus (page_views) — consent-sõltumatu ristkontroll GA4-le */}
+      {s.pageViews && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div className="bg-white rounded-2xl p-6">
+            <h2 className="text-[18px] font-bold text-[#17345a] mb-1">Liiklus (küpsisevaba)</h2>
+            <p className="text-[14px] text-[#5a6474] mb-3">Serveripoolne mõõtmine, mis ei sõltu küpsisebänneri valikust. {s.pageViews.current.views} vaatamist · {s.pageViews.current.visitors} päevast unikaalset külastajat (eelmine nädal: {s.pageViews.previous.views} / {s.pageViews.previous.visitors}).</p>
+            <table className="w-full text-[14px]">
+              <tbody>
+                {s.pageViews.referrers.map((r) => (
+                  <tr key={r.host || "direct"} className="border-b border-[#f4f6f9] last:border-0">
+                    <td className="py-1.5 pr-3 text-[#17345a] break-all">{r.host || "Otse/teadmata"}</td>
+                    <td className="py-1.5 text-right w-16">{r.views}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="bg-white rounded-2xl p-6">
+            <h2 className="text-[18px] font-bold text-[#17345a] mb-3">Top lehed (küpsisevaba)</h2>
+            <table className="w-full text-[14px]">
+              <tbody>
+                {s.pageViews.topPaths.map((p) => (
+                  <tr key={p.path} className="border-b border-[#f4f6f9] last:border-0">
+                    <td className="py-1.5 pr-3 text-[#17345a] break-all">{p.path}</td>
+                    <td className="py-1.5 text-right w-16">{p.views}</td>
                   </tr>
                 ))}
               </tbody>

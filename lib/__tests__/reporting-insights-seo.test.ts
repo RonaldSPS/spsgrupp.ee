@@ -36,6 +36,18 @@ function family(over: Partial<KeywordFamilyStat>): KeywordFamilyStat {
   }
 }
 
+test("seo insights: klikkide langus kuvab eelmise → jooksva päevamahu ja neutraalse järgmise sammu", () => {
+  const insights = buildInsights(makeSnapshot(makeGsc({
+    current: { clicks: 69, impressions: 5000, ctr: 0.0138, position: 12, days: 10 },
+    previous: { clicks: 93, impressions: 4800, ctr: 0.0194, position: 13, days: 10 },
+  })))
+  const decline = insights.find((i) => i.title.includes("Orgaanilised klikid languses"))
+  assert.ok(decline, "languse insight peab olema")
+  assert.equal(decline!.title, "Orgaanilised klikid languses (9.3 → 6.9 klikki/päevas, -26 %)")
+  assert.ok(decline!.action.includes("brändi-, mittebrändi-"))
+  assert.ok(!/indekseer/i.test(decline!.action), "langust ei tohi automaatselt indekseerimistõrkeks tõlgendada")
+})
+
 /* Kliendi tagasiside 20.11.2026: raport soovitas hoolduskoristuse puhul ühes
  * kohas tugevdada teenuselehte ja teises sama märksõnaga blogi. Tõus/käeulatus
  * vales lehes peab soovitama ÕIGE lehe tugevdamist, mitte blogi. */

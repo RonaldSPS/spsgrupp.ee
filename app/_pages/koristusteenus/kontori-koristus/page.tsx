@@ -222,7 +222,9 @@ function localizedText(locale: Exclude<Locale, "et">): OfficeCleaningText {
     servicesHeading: str(services.heading) || etText.servicesHeading,
     services: numberedItems(services, "item", 9),
     servicesLinksLabel: str(services.linksLabel) || etText.servicesLinksLabel,
-    servicesLinks: [1, 2, 3, 4, 5].map((index) => str(services[`link${index}`]) || etText.servicesLinks[index - 1]),
+    servicesLinks: Array.from({ length: servicesLinkHrefs.length }, (_, index) =>
+      str(services[`link${index + 1}`]) || etText.servicesLinks[index],
+    ),
     whyUsTag: str(whyUs.tag) || etText.whyUsTag,
     whyUsHeading: str(whyUs.heading) || etText.whyUsHeading,
     whyUsImage: str(whyUs.image) || etText.whyUsImage,
@@ -377,7 +379,8 @@ export function KontoriKoristusPageView({ locale }: { locale: Locale }) {
               }}
             >
               <h1 className="text-[clamp(28px,4.2vw,56px)] font-bold text-white leading-[1.12] -tracking-[1px] mb-[18px]">
-                {t.h1Line1}<br />
+                {t.h1Line1}{" "}
+                <br />
                 <span className="text-[#3abeff]">{t.h1Line2}</span>
               </h1>
               <p

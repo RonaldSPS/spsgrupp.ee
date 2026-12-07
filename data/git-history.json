@@ -1,6 +1,109 @@
 {
- "generatedAt": "2026-11-25T19:45:44.382Z",
+ "generatedAt": "2026-12-07T09:21:32.721Z",
  "commits": [
+  {
+   "hash": "c05a7dd",
+   "date": "2026-11-26T13:45:53+02:00",
+   "subject": "feat: salvesta päringute nõusolek ja piira offline-import",
+   "files": [
+    {
+     "s": "M",
+     "p": "AGENTS.md"
+    },
+    {
+     "s": "M",
+     "p": "ANALYTICS.md"
+    },
+    {
+     "s": "M",
+     "p": "app/api/cron/offline-conversions/route.ts"
+    },
+    {
+     "s": "D",
+     "p": "app/api/spsadmn/statistika/route.ts"
+    },
+    {
+     "s": "M",
+     "p": "app/api/spsadmn/submissions/export/route.ts"
+    },
+    {
+     "s": "M",
+     "p": "app/components/ContactForm.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/components/analytics/consent.ts"
+    },
+    {
+     "s": "M",
+     "p": "app/components/analytics/form-conversion.ts"
+    },
+    {
+     "s": "M",
+     "p": "app/spsadmn/AdminShell.tsx"
+    },
+    {
+     "s": "M",
+     "p": "app/spsadmn/paringud/page.tsx"
+    },
+    {
+     "s": "D",
+     "p": "app/spsadmn/statistika/page.tsx"
+    },
+    {
+     "s": "M",
+     "p": "data/git-history.json"
+    },
+    {
+     "s": "A",
+     "p": "drizzle/0024_submission_measurement_consent.sql"
+    },
+    {
+     "s": "M",
+     "p": "lib/__tests__/reporting-ads-conversions.test.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/__tests__/reporting-forms-filter.test.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/__tests__/reporting-offline-conversions.test.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/actions.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/db/schema.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/form-submissions.ts"
+    },
+    {
+     "s": "M",
+     "p": "lib/reporting/offline-conversions.ts"
+    },
+    {
+     "s": "M",
+     "p": "messages/en.json"
+    },
+    {
+     "s": "M",
+     "p": "messages/et.json"
+    },
+    {
+     "s": "M",
+     "p": "messages/ru.json"
+    },
+    {
+     "s": "M",
+     "p": "scripts/ads-offline-conversions.ts"
+    }
+   ]
+  },
   {
    "hash": "059a4c5",
    "date": "2026-11-25T21:45:17+02:00",
@@ -3701,7 +3804,7 @@
    ],
    "newPosts": [
     "Ehitusprahi äravedu Tallinnas – mahud ja hinnad",
-    "Suurpuhastus: millal tellida ja mida see sisaldab?"
+    "Millal tasub suurpuhastust tellida ja mida teenus sisaldab?"
    ]
   },
   {

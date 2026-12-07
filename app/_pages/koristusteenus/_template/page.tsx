@@ -236,7 +236,7 @@ export default function TeenuseLeht() {
               }}
             >
               <h1 className="text-[clamp(28px,4.2vw,56px)] font-bold text-white leading-[1.12] -tracking-[1px] mb-[18px]">
-                {heroPealkiri}
+                {heroPealkiri}{" "}
                 <br />
                 <span className="text-[#3abeff]">{heroPealkiriVarviline}</span>
               </h1>

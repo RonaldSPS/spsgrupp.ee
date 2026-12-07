@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { classifyMaintenance, classifyServiceKind, isJobSeeker } from "../reporting/forms"
+import { classifyMaintenance, classifyServiceKind, isJobSeeker, isTestSubmission } from "../reporting/forms"
 import type { FormSubmission } from "../form-submissions"
 
 function makeSubmission(over: Partial<FormSubmission>): FormSubmission {
@@ -14,6 +14,30 @@ function makeSubmission(over: Partial<FormSubmission>): FormSubmission {
     ...over,
   }
 }
+
+/* ---------- isTestSubmission (mõõtmistestid ei ole müügipäringud) ---------- */
+
+test("isTestSubmission: sõnaselged mõõtmistestid filtreeritakse", () => {
+  assert.equal(
+    isTestSubmission(makeSubmission({ message: "Mõõtmise test, palun mitte müügipäringuna töödelda" })),
+    true,
+  )
+  assert.equal(
+    isTestSubmission(makeSubmission({ message: "Tere! See on mõõtmise testimine — palun mitte käsitleda hinnapäringuna." })),
+    true,
+  )
+})
+
+test("isTestSubmission: päris äripäringut ei filtreerita pelga gtm_debug URL-i tõttu", () => {
+  assert.equal(
+    isTestSubmission(makeSubmission({
+      company: "Karnaluks OÜ",
+      message: "Soovime 1300 m² kaubanduspinnale regulaarset koristust 3x nädalas. Palun hinnapakkumine.",
+      pageUrl: "https://spsgrupp.ee/koristusteenus/?gtm_debug=measurement-check",
+    })),
+    false,
+  )
+})
 
 /* ---------- isJobSeeker (kliendi palve 02.10.2026: tööotsingud arvestusest välja) ---------- */
 

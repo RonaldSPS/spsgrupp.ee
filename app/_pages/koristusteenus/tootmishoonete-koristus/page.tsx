@@ -330,7 +330,8 @@ export function TootmishooneteKoristusPageView({ locale }: { locale: Locale }) {
               }}
             >
               <h1 className="text-[clamp(28px,4.2vw,56px)] font-bold text-white leading-[1.12] -tracking-[1px] mb-[18px]">
-                {t.h1Line1}<br />
+                {t.h1Line1}{" "}
+                <br />
                 <span className="text-[#3abeff]">{t.h1Line2}</span>
               </h1>
               <p className="text-[15px] text-white leading-[1.75] mb-[30px] max-w-[500px] font-light">

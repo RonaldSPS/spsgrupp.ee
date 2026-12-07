@@ -336,7 +336,15 @@ export async function uploadOfflineConversions(options?: {
   if (wonAction.resourceName) {
     events.push(...wonEvents.map((e) => ({ ...e, destinationReferences: ["won"] })))
   }
-  if (events.length === 0) return summary
+  if (events.length === 0) {
+    // Isegi tühja jooksu logi on väärtuslik: raport näitab „jooks tehtud, 0
+    // kandidaati” (gclid + Ads-nõusolek puudub) mitte „logi puudub”, mis jätab
+    // mulje, et cron ei tööta üldse. Vt 04.12.2026 nädalaraport.
+    saveOfflineUploadResult(summary, formCandidates, wonCandidates).catch((err) => {
+      console.error("Failed to persist empty offline-conversion run:", err)
+    })
+    return summary
+  }
 
   const dmToken = await getAdsAccessToken([DATAMANAGER_SCOPE])
   const res = await fetch("https://datamanager.googleapis.com/v1/events:ingest", {
@@ -625,7 +633,14 @@ export async function getLatestOfflineUploadStatus(): Promise<OfflineConversionU
   const wonErrors = record.wonResults?.errors ?? 0
   const hasErrors = formErrors > 0 || wonErrors > 0 || record.errors.length > 0
 
-  return buildOfflineUploadStatus(record, { formSuccess, formErrors, wonSuccess, wonErrors, hasErrors })
+  const status = buildOfflineUploadStatus(record, { formSuccess, formErrors, wonSuccess, wonErrors, hasErrors })
+  if (status.status === "ok" && record.candidates === 0 && record.wonCandidates === 0) {
+    return {
+      ...status,
+      note: "Viimane jooks õnnestus, kuid üleslaaditavaid päringuid ei olnud (gclid + Ads-nõusolek puudub).",
+    }
+  }
+  return status
 }
 
 export function buildOfflineUploadStatus(

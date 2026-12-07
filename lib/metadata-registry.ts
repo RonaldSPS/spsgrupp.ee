@@ -16,8 +16,8 @@ export const pageMetadata: Record<string, { title: string; description: string }
     description: 'Hoolduskoristus kontoritele, kaubandus- ja tootmispindadele Tallinnas ja Harjumaal. Lepinguline koristus alates 1,20 €/m² kuus. Kindel meeskond, objektijuht, ISO 9001. Tasuta hindamine 24 tunni jooksul.',
   },
   '/puhastusteenused/suurpuhastus': {
-    title: 'Suurpuhastus Tallinnas - süvapuhastus äripindadele | SPS Grupp',
-    description: 'Suurpuhastus kontoritele, kaubandus- ja tootmispindadele Tallinnas ja Harjumaal. Põrandate masinpesu, katlakivi eemaldus, varjatud alad.',
+    title: 'Suurpuhastus Tallinnas 2026 — alates 1 €/m² | SPS Grupp',
+    description: 'Suurpuhastus kontoritele, kaubandus- ja tootmispindadele Tallinnas ja Harjumaal alates 1 €/m². Põrandate masinpesu, katlakivi eemaldus, varjatud alad. Tasuta pakkumine 1 tööpäevaga.',
   },
   '/koristusteenus/kaubanduspindade-koristus': {
     title: 'Kaubanduspindade koristus Tallinnas - alates 1,20 €/m² | SPS Grupp',
@@ -178,16 +178,16 @@ export const localizedPageMetadata: Partial<
       description: 'Regular cleaning of offices, retail and production premises in Tallinn and Harjumaa, from €1.20/m² per month. Free site assessment, reply within 1 business day.',
     },
     '/koristusteenus/kontori-koristus': {
-      title: 'Office Cleaning Services in Tallinn 2026 — Free Quote 24h | SPS Grupp',
-      description: 'Commercial office cleaning services in Tallinn and Harjumaa for businesses of every size. Contract-based maintenance cleaning from €1.20/m². Free assessment and quote within 24 hours.',
+      title: 'Office Cleaning in Tallinn 2026 — Free Quote 24h | SPS Grupp',
+      description: 'Regular office cleaning in Tallinn and Harjumaa from €1.20/m² per month. Contract-based maintenance for businesses of every size. Free assessment, ISO 9001.',
     },
     '/koristusteenus/hoolduskoristus': {
       title: 'Regular Cleaning in Tallinn - from €1.20/m² | SPS Grupp',
       description: 'Contract-based regular cleaning for offices, retail and production premises in Tallinn and Harjumaa, from €1.20/m² per month. Free assessment.',
     },
     '/puhastusteenused/suurpuhastus': {
-      title: 'Deep Cleaning in Tallinn for Businesses | SPS Grupp',
-      description: 'Deep cleaning for offices, retail and production premises in Tallinn and Harjumaa. Machine scrubbing of floors, limescale removal, hidden areas.',
+      title: 'Deep Cleaning in Tallinn 2026 — from €1/m² | SPS Grupp',
+      description: 'Deep cleaning for offices, retail and production premises in Tallinn and Harjumaa from €1/m². Machine scrubbing of floors, limescale removal and hidden areas. Free quote within 1 working day.',
     },
     '/koristusteenus/kaubanduspindade-koristus': {
       title: 'Retail Space Cleaning in Tallinn and Harjumaa | SPS Grupp',
@@ -330,20 +330,20 @@ export const localizedPageMetadata: Partial<
       description: 'Узнайте, как SPS Grupp OÜ обрабатывает, защищает, хранит и передаёт персональные данные и как субъекты данных могут осуществлять свои права.',
     },
     '/koristusteenus': {
-      title: 'Услуги уборки в Таллинне - офисы, торговля, производство | SPS Grupp',
-      description: 'Регулярная уборка офисов, торговых и производственных помещений в Таллинне и Харьюмаа, от 1,20 €/м² в месяц. Бесплатный осмотр - ответ в течение 1 рабочего дня.',
+      title: 'Регулярная уборка для бизнеса в Таллинне 2026 — от 1,20 €/м² | SPS Grupp',
+      description: 'Договорная регулярная уборка офисов, торговых и производственных помещений для бизнеса в Таллинне и Харьюмаа, от 1,20 €/м² в месяц. Бесплатный осмотр — ответ в течение 1 рабочего дня.',
     },
     '/koristusteenus/kontori-koristus': {
       title: 'Уборка офисов в Таллинне - от 1,20 €/м² | SPS Grupp',
       description: 'Регулярная уборка офисов любой площади в Таллинне и Харьюмаа. Более 50 офисов доверяют SPS Grupp. Бесплатный аудит, ISO 9001.',
     },
     '/koristusteenus/hoolduskoristus': {
-      title: 'Регулярная уборка в Таллине 2026 — договорное обслуживание, бесплатная оценка 24ч | SPS Grupp',
+      title: 'Регулярная уборка в Таллинне 2026 — договорное обслуживание, бесплатная оценка 24ч | SPS Grupp',
       description: 'Регулярная договорная уборка офисов, торговых и производственных помещений в Таллинне и Харьюмаа. Постоянная команда, менеджер объекта, ISO 9001. Бесплатная оценка в течение 24 часов.',
     },
     '/puhastusteenused/suurpuhastus': {
-      title: 'Генеральная уборка в Таллинне для бизнеса | SPS Grupp',
-      description: 'Генеральная уборка офисов, торговых и производственных помещений в Таллинне и Харьюмаа. Машинная мойка полов, удаление известкового налёта.',
+      title: 'Генеральная уборка в Таллинне 2026 — от 1 €/м² | SPS Grupp',
+      description: 'Генеральная уборка офисов, торговых и производственных помещений в Таллинне и Харьюмаа от 1 €/м². Машинная мойка полов, удаление известкового налёта и труднодоступных зон. Бесплатное предложение в течение 1 рабочего дня.',
     },
     '/koristusteenus/kaubanduspindade-koristus': {
       title: 'Уборка торговых помещений в Таллинне | SPS Grupp',

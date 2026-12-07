@@ -63,6 +63,43 @@ export interface GscTotals {
   days: number
 }
 
+/**
+ * Küpsisevaba lehevaatamiste analüütika (page_views tabel, 25.11.2026).
+ * Sõltumatu consent-valikust ja GA4-st, seega usaldusväärne liiklusnäitaja
+ * ka siis, kui analytics_storage on külastajatel „denied”.
+ */
+export interface PageViewsTotals {
+  views: number
+  /** Päevaste unikaalsete külastajate summa (hash sisaldab kuupäeva). */
+  visitors: number
+}
+
+export interface PageViewsDay {
+  /** Europe/Tallinn kuupäev YYYY-MM-DD. */
+  date: string
+  views: number
+  visitors: number
+}
+
+export interface PageViewsReferrer {
+  /** '' = otsene/teadmata. */
+  host: string
+  views: number
+}
+
+export interface PageViewsPath {
+  path: string
+  views: number
+}
+
+export interface PageViewsData {
+  current: PageViewsTotals
+  previous: PageViewsTotals
+  daily: PageViewsDay[]
+  referrers: PageViewsReferrer[]
+  topPaths: PageViewsPath[]
+}
+
 export interface GscQuery {
   query: string
   clicks: number
@@ -108,9 +145,20 @@ export interface KeywordFamilyStat {
   carrierMatchesTarget?: boolean | null
 }
 
+export interface GscQueryBreakdown {
+  /** Returned query rows matching SPS's brand convention. */
+  brand: { clicks: number; impressions: number }
+  /** Returned query rows that are not brand queries. */
+  nonBrand: { clicks: number; impressions: number }
+  /** Overall totals minus all returned query rows (queries GSC did not expose). */
+  unattributed: { clicks: number; impressions: number }
+}
+
 export interface GscData {
   current: GscTotals
   previous: GscTotals
+  /** Full-query-set attribution before topQueries truncation; absent on old snapshots. */
+  queryBreakdown?: { current: GscQueryBreakdown; previous: GscQueryBreakdown }
   /** Current period queries by impressions (up to ~100 kept in the snapshot). */
   topQueries: GscQuery[]
   /** Previous period queries, kept whole for position-movement matching. */
@@ -412,12 +460,16 @@ export interface ReportSnapshot {
   gsc: GscData | null
   ads: AdsData | null
   forms: FormsData | null
+  /** Küpsisevaba liiklus (page_views) — consent-sõltumatu ristkontroll GA4-le. Valikuline (vanad raportid, DB maas). */
+  pageViews?: PageViewsData
   /** Lehel tehtud muudatused alates eelmisest raportist — valikuline (vanades raportites/git-history puududes puudub). */
   changes?: SiteChanges
   /** Geo-grid märksõnade Maps-nähtavusest — valikuline (puudub vanadel raportitel / kui Places API pole seadistatud). */
   geogrid?: GeoGridData
   /** AI-nähtavuse seire (ChatGPT/Perplexity/Gemini soovitused) — valikuline (puudub vanadel raportitel / kui AI API võtit pole). */
   aiVisibility?: AiVisibilityData
+  /** Sõnaselge vahelejätmise põhjus; puudub vanadel raportitel ja mõõdetud jooksudel. */
+  aiVisibilityStatus?: "skipped_no_keys"
   /** Offline-konversioonide üleslaadimise staatus Google'i poolel (puudub vanadel raportitel). */
   offlineConversions?: OfflineConversionUploadStatus
   /** Per-source failure notes (a failing API must not kill the whole report). */

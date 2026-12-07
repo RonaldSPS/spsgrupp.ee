@@ -4,7 +4,7 @@
  * (when present), grouped insights, link to the full admin report.
  */
 
-import type { AdsConversionBreakdown, AdsData, AiVisibilityData, FormsData, FormsPeriod, GeoGridData, Insight, LeadRow, OfflineConversionUploadStatus, SiteChanges, StoredReport } from "./types"
+import type { AdsConversionBreakdown, AdsData, AiVisibilityData, FormsData, FormsPeriod, GeoGridData, GscQueryBreakdown, Insight, LeadRow, OfflineConversionUploadStatus, PageViewsData, SiteChanges, StoredReport } from "./types"
 import { AI_PROMPT_BY_ID, classifyAiSourceDomain, type AiSourceClass } from "./ai-visibility"
 import { getGbpWeekTasks, loadGbpCalendar, type GbpCalendar, type GbpWeekTasks } from "./gbp-calendar"
 
@@ -255,8 +255,59 @@ function changesSection(changes: SiteChanges): { html: string; text: string[] } 
   }
 }
 
-function offlineConversionsSection(oc: OfflineConversionUploadStatus | undefined): { html: string; text: string[] } {
-  if (!oc) return { html: "", text: [] }
+/**
+ * Küpsisevaba liiklus (page_views): consent-sõltumatu ristkontroll GA4-le.
+ * Kompaktne tabel + allikad ja top-lehed, sest see on usaldusväärseim
+ * liiklusnäitaja pärast küpsisebänneri kasutuselevõttu.
+ */
+function pageViewsSection(pv: PageViewsData): { html: string; text: string[] } {
+  const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+  const delta = (cur: number, prev: number) => {
+    if (prev === 0) return cur > 0 ? "+" : "–"
+    const pct = Math.round(((cur - prev) / prev) * 100)
+    return `${pct >= 0 ? "+" : ""}${pct} %`
+  }
+  const rows = [
+    { label: "Lehevaatamised", cur: pv.current.views, prev: pv.previous.views },
+    { label: "Päevased unikaalsed külastajad", cur: pv.current.visitors, prev: pv.previous.visitors },
+  ]
+    .map(
+      (r) =>
+        `<tr><td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;color:#17345a">${r.label}</td>` +
+        `<td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;text-align:right;font-weight:bold">${fmt(r.cur)}</td>` +
+        `<td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;text-align:right;color:#5a6474">${fmt(r.prev)}</td>` +
+        `<td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;text-align:right;color:#5a6474">${delta(r.cur, r.prev)}</td></tr>`,
+    )
+    .join("")
+  const sources = pv.referrers
+    .slice(0, 5)
+    .map((r) => `${r.host || "Otse/teadmata"} ${r.views}`)
+    .join(" · ")
+  const paths = pv.topPaths
+    .slice(0, 5)
+    .map((p) => `${p.path} ${p.views}`)
+    .join(" · ")
+  const html =
+    `<h2 style="font-size:18px;color:#17345a;margin:24px 0 4px">Liiklus (küpsisevaba mõõtmine)</h2>` +
+    `<p style="font-size:15px;color:#5a6474;margin:0 0 8px">Sõltumatu küpsisebänneri valikust: server loeb iga lehevaatamist ilma küpsiste ja isikuandmeteta. See on usaldusväärne liiklusnäitaja ka siis, kui GA4 jääb consent-valiku taha.</p>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5eaf0;border-radius:12px;overflow:hidden">` +
+    `<tr><td style="padding:7px 10px;font-size:13px;color:#5a6474">Näitaja</td><td style="padding:7px 10px;font-size:13px;color:#5a6474;text-align:right">See nädal</td><td style="padding:7px 10px;font-size:13px;color:#5a6474;text-align:right">Eelmine</td><td style="padding:7px 10px;font-size:13px;color:#5a6474;text-align:right">Muutus</td></tr>` +
+    rows +
+    `</table>` +
+    (sources ? `<p style="font-size:14px;color:#4a5568;margin:8px 0 0"><strong>Allikad:</strong> ${escapeHtml(sources)}</p>` : "") +
+    (paths ? `<p style="font-size:14px;color:#4a5568;margin:4px 0 0"><strong>Top lehed:</strong> ${escapeHtml(paths)}</p>` : "")
+  const text = [
+    "LIIKLUS (KÜPSISEVABA MÕÕTMINE)",
+    `- Lehevaatamised: ${pv.current.views} (eelmine: ${pv.previous.views})`,
+    `- Päevased unikaalsed külastajad: ${pv.current.visitors} (eelmine: ${pv.previous.visitors})`,
+    ...(sources ? [`- Allikad: ${sources}`] : []),
+    ...(paths ? [`- Top lehed: ${paths}`] : []),
+    "",
+  ]
+  return { html, text }
+}
+
+function offlineConversionsSection(oc: OfflineConversionUploadStatus | undefined): { html: string; text: string[] } {  if (!oc) return { html: "", text: [] }
   const color = oc.status === "ok" ? "#166534" : oc.status === "partial" ? "#92400e" : "#b91c1c"
   const bg = oc.status === "ok" ? "#dcfce7" : oc.status === "partial" ? "#fef3c7" : "#fee2e2"
   const label = oc.status === "ok" ? "✓ Saadetud" : oc.status === "partial" ? "⚠ Osaliselt saadetud" : oc.status === "failed" ? "✕ Saatmine ebaõnnestus" : "? Staatus teadmata"
@@ -332,6 +383,57 @@ function leadsSection(leads: LeadRow[], ads: AdsData | null, current?: FormsPeri
     "",
   ]
   return { html, text }
+}
+
+/** Compact brand/non-brand/residual reconciliation for GSC's overall totals. */
+export function gscQueryBreakdownSection(
+  breakdown: { current: GscQueryBreakdown; previous: GscQueryBreakdown },
+): { html: string; text: string[] } {
+  const rows = [
+    { label: "Brändipäringud", key: "brand" as const },
+    { label: "Mittebrändi-päringud", key: "nonBrand" as const },
+    { label: "GSC-st välja jäetud päringud", key: "unattributed" as const },
+  ]
+  const body = rows
+    .map(({ label, key }) => {
+      const cur = breakdown.current[key]
+      const prev = breakdown.previous[key]
+      return `<tr><td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;color:#17345a">${label}</td>` +
+        `<td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;text-align:right">${cur.clicks}</td>` +
+        `<td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;text-align:right">${prev.clicks}</td>` +
+        `<td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;text-align:right">${cur.impressions}</td>` +
+        `<td style="padding:7px 10px;border-top:1px solid #edf0f4;font-size:15px;text-align:right">${prev.impressions}</td></tr>`
+    })
+    .join("")
+  const html =
+    `<h2 style="font-size:18px;color:#17345a;margin:24px 0 4px">GSC päringute koostis</h2>` +
+    `<p style="font-size:15px;color:#5a6474;margin:0 0 8px">Brändi- ja mittebrändi-päringud on GSC tagastatud päringuridade summad. GSC ei näita kõiki päringuid ridadena; välja jäetud osa on kogusumma ja tagastatud ridade vahe. Seega ei pruugi kogu klikkide muutus olla nähtavates päringuridades.</p>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5eaf0;border-radius:12px;overflow:hidden">` +
+    `<tr><th style="padding:6px 10px;font-size:15px;color:#5a6474;text-align:left">Jaotus</th>` +
+    `<th style="padding:6px 10px;font-size:15px;color:#5a6474;text-align:right">Klikid</th>` +
+    `<th style="padding:6px 10px;font-size:15px;color:#5a6474;text-align:right">Eelm. klikid</th>` +
+    `<th style="padding:6px 10px;font-size:15px;color:#5a6474;text-align:right">Näitamised</th>` +
+    `<th style="padding:6px 10px;font-size:15px;color:#5a6474;text-align:right">Eelm. näitamised</th></tr>${body}</table>`
+  const text = [
+    "GSC PÄRINGUTE KOOSTIS (jooksev / eelmine periood):",
+    ...rows.map(({ label, key }) => {
+      const cur = breakdown.current[key]
+      const prev = breakdown.previous[key]
+      return `- ${label}: klikid ${cur.clicks} / ${prev.clicks} · näitamised ${cur.impressions} / ${prev.impressions}`
+    }),
+    "Brändi- ja mittebrändi-päringud on tagastatud päringuridade summad; välja jäetud osa on kogusumma ja ridade vahe. Kogu klikkide muutus ei pruugi olla nähtavates päringuridades.",
+    "",
+  ]
+  return { html, text }
+}
+
+const AI_VISIBILITY_SKIPPED_NOTE = "AI-nähtavuse mõõtmine jäeti vahele — API võtmed puuduvad"
+
+function aiVisibilitySkippedSection(): { html: string; text: string[] } {
+  return {
+    html: `<p style="font-size:15px;color:#5a6474;background:#f8fafc;border:1px solid #e5eaf0;border-radius:8px;padding:10px 12px;margin:16px 0"><strong>AI-nähtavus:</strong> ${AI_VISIBILITY_SKIPPED_NOTE}</p>`,
+    text: [AI_VISIBILITY_SKIPPED_NOTE, ""],
+  }
 }
 
 /**
@@ -553,6 +655,9 @@ export async function buildReportEmail(report: StoredReport, adminUrl: string): 
   if (s.ga4) {
     cards.push(scoreCard("Sessioonid (GA4)", String(Math.round(s.ga4.current.sessions)), deltaSub(s.ga4.current.sessions, s.ga4.previous.sessions)))
   }
+  if (s.pageViews) {
+    cards.push(scoreCard("Lehevaatamised (küpsisevaba)", String(s.pageViews.current.views), `${deltaSub(s.pageViews.current.views, s.pageViews.previous.views)} · ${s.pageViews.current.visitors} külastajat`))
+  }
   // AI-otsingute suunamised (chatgpt.com, perplexity.ai jm) — render guard,
   // sest vanadel salvestatud raportitel aiReferrals puudub.
   if (s.ga4?.aiReferrals) {
@@ -612,11 +717,19 @@ export async function buildReportEmail(report: StoredReport, adminUrl: string): 
   }
 
   const narrativeHtml = report.narrative ? markdownToHtml(report.narrative) : ""
+  const queryBreakdown = s.gsc?.queryBreakdown
+    ? gscQueryBreakdownSection(s.gsc.queryBreakdown)
+    : { html: "", text: [] as string[] }
   const offline = offlineConversionsSection(s.offlineConversions)
+  const pageViews = s.pageViews ? pageViewsSection(s.pageViews) : { html: "", text: [] as string[] }
   const leads = leadsSection(s.forms?.leads ?? [], s.ads, s.forms?.current, s.forms?.window)
   const changes = s.changes ? changesSection(s.changes) : { html: "", text: [] }
   const geo = s.geogrid && s.geogrid.keywords.length > 0 ? geogridSection(s.geogrid) : { html: "", text: [] as string[] }
-  const ai = s.aiVisibility && s.aiVisibility.providers.length > 0 ? aiVisibilitySection(s.aiVisibility) : { html: "", text: [] as string[] }
+  const ai = s.aiVisibility && s.aiVisibility.providers.length > 0
+    ? aiVisibilitySection(s.aiVisibility)
+    : s.aiVisibilityStatus === "skipped_no_keys"
+      ? aiVisibilitySkippedSection()
+      : { html: "", text: [] as string[] }
   const gbpCalendar = await loadGbpCalendar()
   const gbp = gbpCalendar ? gbpCalendarSection(getGbpWeekTasks(new Date(s.generatedAt), gbpCalendar), gbpCalendar) : { html: "", text: [] as string[] }
   const errorsNote = s.errors.length
@@ -632,6 +745,8 @@ export async function buildReportEmail(report: StoredReport, adminUrl: string): 
   </div>
   ${errorsNote}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cards.join("")}</tr></table>
+  ${queryBreakdown.html}
+  ${pageViews.html}
   ${offline.html}
   ${leads.html}
   ${geo.html}
@@ -654,6 +769,8 @@ export async function buildReportEmail(report: StoredReport, adminUrl: string): 
     `SPS Grupp — nädalaraport ${s.period.start} – ${s.period.end}`,
     "",
   ]
+  textLines.push(...queryBreakdown.text)
+  textLines.push(...pageViews.text)
   textLines.push(...offline.text)
   textLines.push(...leads.text)
   textLines.push(...geo.text)

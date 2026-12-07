@@ -17,6 +17,7 @@ import type {
   GscData,
   Insight,
   KeywordFamilyStat,
+  PageViewsData,
   ReportSnapshot,
 } from "./types"
 import { TARGET_REGION } from "./strategy"
@@ -45,9 +46,9 @@ function gscInsights(gsc: GscData, out: Insight[]): void {
     out.push({
       area: "seo",
       severity: "negative",
-      title: `Orgaanilised klikid languses (${round1(curPerDay)} → ${round1(prevPerDay)} klikki/päevas, ${Math.round(clicksDelta)} %)`,
+      title: `Orgaanilised klikid languses (${round1(prevPerDay)} → ${round1(curPerDay)} klikki/päevas, ${Math.round(clicksDelta)} %)`,
       detail: "GSC klikkide päevamaht kukkus võrreldes eelmise nädalaga üle 15 %.",
-      action: "Kontrolli peatabeli langenud perekondi: kas langus on ühes klastris või laiem? Ühe klastri langus → vaata selle maandumislehte; laiem langus → kontrolli indekseerimist (GSC Pages) ja võimalikke tehnilisi tõrkeid.",
+      action: "Võrdle klikkide muutust brändi-, mittebrändi- ja GSC-st välja jäetud päringute lõikes ning kontrolli suurima langusega perekondade ja maandumislehtede näitamisi, positsioone ja CTR-i.",
     })
   } else if (clicksDelta !== null && clicksDelta >= 15) {
     out.push({
@@ -195,7 +196,24 @@ function gscInsights(gsc: GscData, out: Insight[]): void {
   }
 }
 
-function ga4Insights(ga4: Ga4Data, out: Insight[]): void {
+function ga4Insights(ga4: Ga4Data, out: Insight[], pageViews?: PageViewsData): void {
+  /* Consent-mode'i alamõõtmine enne tracking-health hinnangut: kui
+   * küpsisevaba mõõtmine näeb kordades rohkem liiklust kui GA4, ei ole
+   * tegu GTM-i/CSP katkestusega ja GA4 langust ei tohi tõlgendada
+   * liikluslangusena (25.11.2026 küpsisebänneri järel). */
+  const pv = pageViews?.current
+  const consentUnder = Boolean(pv && pv.views > 0 && ga4.current.sessions < pv.views * 0.5)
+  if (consentUnder && pv) {
+    out.push({
+      area: "ga4",
+      severity: "warning",
+      title: `GA4 mõõdab consent-valiku tõttu osa liiklusest (${ga4.current.sessions} sessiooni vs ${pv.views} küpsisevaba lehevaatamist)`,
+      detail: `Küpsisevaba mõõtmine (page_views) näitas samal nädalal ${pv.views} lehevaatamist ja ${pv.visitors} päevast unikaalset külastajat. GA4 loeb ainult küpsistega nõustunud külastajaid, seega ei ole see liikluslangus ega GTM-i rike.`,
+      action: "Kasuta liikluse hindamiseks küpsisevaba rida (page_views) ja tõlgenda GA4 numbreid ainult nõustunud külastajate osas. Suurema katvuse saab bänneri nõusoleku määra parandamisest, mitte GTM-i muutmisest.",
+    })
+    return
+  }
+
   /* Tracking health first — broken measurement invalidates everything else.
    * Only weekdays count: a B2B site naturally dips below 20 sessions on
    * Sat/Sun (12.-13.09.2026 false alarm), while real outages (CSP 17–24.08,
@@ -533,7 +551,7 @@ function strategyInsights(snapshot: ReportSnapshot, out: Insight[]): void {
 export function buildInsights(snapshot: ReportSnapshot): Insight[] {
   const out: Insight[] = []
   if (snapshot.gsc) gscInsights(snapshot.gsc, out)
-  if (snapshot.ga4) ga4Insights(snapshot.ga4, out)
+  if (snapshot.ga4) ga4Insights(snapshot.ga4, out, snapshot.pageViews)
   if (snapshot.ads) adsInsights(snapshot.ads, out)
   if (snapshot.forms) formsInsights(snapshot.forms, snapshot.ads, out)
   strategyInsights(snapshot, out)

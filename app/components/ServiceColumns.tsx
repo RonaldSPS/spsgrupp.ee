@@ -8,6 +8,7 @@ import { localizePath, type Locale } from "@/lib/slug-map";
 
 export default function ServiceColumns({ animDelay }: { animDelay?: number }) {
   const t = useTranslations("trust")
+  const m = useTranslations("megaMenu")
   const locale = useLocale() as Locale
 
   const content = (
@@ -57,9 +58,14 @@ export default function ServiceColumns({ animDelay }: { animDelay?: number }) {
                 {t("specialText")}
               </p>
               <p className="text-[15px] text-[#5ab5da] font-medium mb-4">{t("specialNote")}</p>
-              <Link href={localizePath("/puhastusteenused", locale)} className="inline-flex items-center gap-1.5 text-[#0078b5] text-[15px] font-medium no-underline">
-                {t("specialTitle")} <span aria-hidden="true">→</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Link href={localizePath("/puhastusteenused", locale)} className="inline-flex items-center gap-1.5 text-[#0078b5] text-[15px] font-medium no-underline">
+                  {t("specialTitle")} <span aria-hidden="true">→</span>
+                </Link>
+                <Link href={localizePath("/puhastusteenused/suurpuhastus", locale)} className="inline-flex items-center gap-1.5 text-[#0078b5] text-[15px] font-medium no-underline">
+                  {m("deepCleaning")} <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
             <div className="service-column-card flex-1">
               <div className="flex items-center gap-5 mb-5">

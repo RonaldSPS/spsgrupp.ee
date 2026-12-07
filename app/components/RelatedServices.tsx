@@ -9,6 +9,11 @@ import { localizePath, type Locale } from "@/lib/slug-map";
 
 const PAGES = [
   {
+    key: "hub",
+    etPath: "/koristusteenus",
+    label: { et: "Koristusteenused", en: "Cleaning services", ru: "Услуги уборки" },
+  },
+  {
     key: "kontori",
     etPath: "/koristusteenus/kontori-koristus",
     label: { et: "Kontori koristus", en: "Office cleaning", ru: "Уборка офисов" },

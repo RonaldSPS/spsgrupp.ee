@@ -8,8 +8,8 @@
  */
 
 import { getGoogleAccessToken, postJson, type ReportPeriod } from "./google-auth"
-import { computeFamilyStats, findNewQueries } from "./keyword-families"
-import type { GscData, GscPage, GscQuery, GscQueryPage, GscTotals } from "./types"
+import { computeFamilyStats, findNewQueries, isBrandQuery } from "./keyword-families"
+import type { GscData, GscPage, GscQuery, GscQueryBreakdown, GscQueryPage, GscTotals } from "./types"
 
 const SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly"]
 /** Full query set (the manual pipeline pulled 5000/period too). */
@@ -52,6 +52,27 @@ function toQueryPage(row: GscRow): GscQueryPage {
     clicks: row.clicks,
     impressions: row.impressions,
     position: row.position,
+  }
+}
+
+/** Attribute the full returned query set before the snapshot's topQueries truncation.
+ * The residual reconciles exactly to the overall GSC totals and represents queries
+ * GSC did not return as rows (including privacy-omitted queries). */
+export function computeGscQueryBreakdown(totals: GscTotals, queries: GscQuery[]): GscQueryBreakdown {
+  const brand = { clicks: 0, impressions: 0 }
+  const nonBrand = { clicks: 0, impressions: 0 }
+  for (const query of queries) {
+    const bucket = isBrandQuery(query.query) ? brand : nonBrand
+    bucket.clicks += query.clicks
+    bucket.impressions += query.impressions
+  }
+  return {
+    brand,
+    nonBrand,
+    unattributed: {
+      clicks: totals.clicks - brand.clicks - nonBrand.clicks,
+      impressions: totals.impressions - brand.impressions - nonBrand.impressions,
+    },
   }
 }
 
@@ -98,9 +119,16 @@ export async function pullGsc(period: ReportPeriod): Promise<GscData> {
     position: r.position,
   }))
 
+  const current = toTotals(totalsCur.rows, daysBetween(period.start, period.end))
+  const previous = toTotals(totalsPrev.rows, daysBetween(period.prevStart, period.prevEnd))
+
   return {
-    current: toTotals(totalsCur.rows, daysBetween(period.start, period.end)),
-    previous: toTotals(totalsPrev.rows, daysBetween(period.prevStart, period.prevEnd)),
+    current,
+    previous,
+    queryBreakdown: {
+      current: computeGscQueryBreakdown(current, curQueries),
+      previous: computeGscQueryBreakdown(previous, prevQueries),
+    },
     topQueries: byImpressions.slice(0, SNAPSHOT_QUERY_LIMIT),
     prevQueries,
     topPages,

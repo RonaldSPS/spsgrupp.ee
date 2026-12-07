@@ -10,7 +10,7 @@
  * rules-only (returns null, never blocks the pipeline).
  */
 
-import type { Insight, ReportSnapshot } from "./types"
+import type { GscQueryBreakdown, Insight, ReportSnapshot } from "./types"
 import { auditNarrativeNumbers } from "./number-audit"
 import { STRATEGY_CONTEXT } from "./strategy"
 
@@ -29,10 +29,12 @@ ${STRATEGY_CONTEXT}
 - Uus veebileht läks live'i 17.08.2026 (enne: vana WordPress). Pre-launch baasjoon: 9,0 orgaanilist klikki/päevas.
 - Kaks kuldstandardit: „koristusfirma" ja „kontori koristus".
 - Päris päringud (vormide DB) on konversioonitõde, mitte GA4 key events. Eesmärk ≥15 kontaktpäringut/kuu.
+- pageViews on küpsisevaba serveripoolne liiklus (sõltumatu consent-valikust) ja seega usaldusväärseim liiklusnäitaja; GA4 loeb ainult küpsistega nõustunud külastajaid. Kui pageViews.views on GA4 sessioonidest kordades suurem, EI OLE tegu liikluslanguse ega GTM-i rikkega — ära soovita GTM-i „parandada”.
 - forms.leads: nädala kontaktpäringute klassifikatsioon regulaarse hoolduskoristuse suhtes (yes = selge korduvus/sagedus sõnumis, likely = ettevõtte äripinna koristus ilma ühekordse märgita, no = ühekordne/muu). Too „Kokkuvõttes“ ALATI eraldi välja, mitu päringutest soovisid regulaarset hoolduskoristust (see on kliendi põhieesmärk) — koos teenuse liigi jaotusega: maintenanceIndoor = siseruumide äripinnad, maintenanceOutdoor = välikoristus (kliendi palve 23.10.2026: neid EI TOHI kokku liita, nt „hoolduspäringuid 2: siseruumides 1, välikoristus 1"). Tööotsingud (forms.jobSeekers) ja testpäringud on kontaktide arvust VÄLJA jäetud — ära loe neid päringuteks; kui jobSeekers > 0, märgi see ühe lausega ära (läbipaistvus).
 - Ads'i „conversions" on nõusolekurežiimi tõttu alampiir — kui forms.gclidLeads > 0, aga ads.conversions = 0, selgita seda nõusolekuga, mitte mõõtmistõrkena.
 - ads.conversionsForm / conversionsContact / conversionsOther jaotavad Ads'i konversioonid: päris vormipäringud vs telefoni/e-posti klikid (EI OLE hinnapäringud) vs muu; null = jaotust pole. Kliendi püsipalve: hinnapäringud tuleb telefoni/e-posti klikkidest ALATI eristada. forms.maintenanceViaAds = Adsist tulnud siseruumide (äripindade) hoolduskoristuse päringud (yes+likely, välikoristus EI lähe arvesse — kliendi palve 06.11.2026: nt korteriühistu hoovi välikoristus ei ole „meile sobiv" hoolduskoristuse päring) ja forms.adsCostPerMaintenanceLead = nende maksumus €/päring (null, kui polnud) — kui pole null, too „Kokkuvõttes“ hoolduskoristuse päringute maksumus eraldi välja.
 - GSC positsioon = näitamistega kaalutud keskmine. <10 näitamist/nädal = statistiline müra, mitte trend.
+- GSC queryBreakdown: brand ja nonBrand on API tagastatud päringuridade summad; unattributed on kogusumma ja tagastatud ridade vahe ehk päringud, mida GSC ridadena ei näita. Kogu klikkide muutust tõlgenda nende kolme osa kaudu — unattributed ei ole brändi- ega mittebrändi-päringute teadlikult mõõdetud maht.
 - Äsja lisatud lehed: /koristusteenus/hoolduskoristus/ ja /puhastusteenused/suurpuhastus/.
 - Märksõnaperekonnad kattuvad teadlikult; ±2 positsiooni = stabiilne.
 - „Konkurentsianalüüs" põhineb Ads'i rank-lost impression share'il ja GSC positsiooniliikumistel (Semrush-tüüpi tööriista pole).
@@ -60,6 +62,7 @@ interface Digest {
     prevImpressionsPerDay: number
     ctr: number
     position: number
+    queryBreakdown?: { current: GscQueryBreakdown; previous: GscQueryBreakdown }
     families: {
       label: string
       pos: number | null
@@ -85,6 +88,14 @@ interface Digest {
     channels: { channel: string; sessions: number }[]
     /** AI-otsingutest (chatgpt.com, perplexity.ai jm) tulnud sessioonid — puudub vanadel snapshotidel. */
     aiReferrals?: { current: number; previous: number }
+  }
+  /** Küpsisevaba liiklus (page_views) — consent-sõltumatu ristkontroll GA4-le. */
+  pageViews?: {
+    views: number
+    prevViews: number
+    visitors: number
+    prevVisitors: number
+    topSources: { host: string; views: number }[]
   }
   /** AI-seire: SPS mainimiste arv 12 fikseeritud päringu peal, teenuse kaupa. */
   aiVisibility?: { provider: string; mentioned: number; asked: number }[]
@@ -141,7 +152,7 @@ interface Digest {
 
 const r1 = (n: number) => Math.round(n * 10) / 10
 
-function buildDigest(snapshot: ReportSnapshot, insights: Insight[]): Digest {
+export function buildDigest(snapshot: ReportSnapshot, insights: Insight[]): Digest {
   const d: Digest = {
     period: snapshot.period,
     insights: insights.map((i) => ({ area: i.area, severity: i.severity, title: i.title, action: i.action })),
@@ -157,6 +168,7 @@ function buildDigest(snapshot: ReportSnapshot, insights: Insight[]): Digest {
       prevImpressionsPerDay: r1(g.previous.impressions / g.previous.days),
       ctr: g.current.ctr,
       position: r1(g.current.position),
+      ...(g.queryBreakdown ? { queryBreakdown: g.queryBreakdown } : {}),
       families: g.families
         .filter((f) => f.current.impressions > 0 || f.previous.impressions > 0)
         .map((f) => ({
@@ -194,6 +206,17 @@ function buildDigest(snapshot: ReportSnapshot, insights: Insight[]): Digest {
       ...(g.aiReferrals
         ? { aiReferrals: { current: g.aiReferrals.current, previous: g.aiReferrals.previous } }
         : {}),
+    }
+  }
+
+  if (snapshot.pageViews) {
+    const pv = snapshot.pageViews
+    d.pageViews = {
+      views: pv.current.views,
+      prevViews: pv.previous.views,
+      visitors: pv.current.visitors,
+      prevVisitors: pv.previous.visitors,
+      topSources: pv.referrers.slice(0, 5).map((r) => ({ host: r.host || "Otse/teadmata", views: r.views })),
     }
   }
 

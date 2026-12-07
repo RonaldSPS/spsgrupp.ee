@@ -72,8 +72,11 @@ async function main() {
   await page.screenshot({ path: path.join(SHOTS, "gbp-01-opened.png"), fullPage: true })
   console.log("URL peale avamist:", page.url())
 
-  if (/accounts\.google\.com|signin/i.test(page.url())) {
-    console.error("PROFIIL POLE SISSE LOGITUD — ava brauser käsitsi, logi sisse, ja jooksuta uuesti.")
+  if (/accounts\.google\.com|consent\.google\.com|signin/i.test(page.url())) {
+    const consent = /consent\.google\.com/i.test(page.url())
+    console.error(consent
+      ? "GOOGLE'I NÕUSOLEKUEKRAAN — ava brauser käsitsi, tee nõusolekuvalik ja logi SPS-i kontoga sisse, seejärel jooksuta uuesti."
+      : "PROFIIL POLE SISSE LOGITUD — ava brauser käsitsi, logi sisse, ja jooksuta uuesti.")
     await page.screenshot({ path: path.join(SHOTS, "gbp-login-needed.png") })
     await ctx.close()
     process.exit(2)
@@ -137,28 +140,30 @@ async function main() {
   await textbox.fill(post.text)
   await page.waitForTimeout(800)
 
-  // CTA-nupp lingiga („+ Nupp" → „Lisateave" + link)
+  // CTA-nupp lingiga („+ Nupp" → rippmenüü „Lisateave" + link).
+  // Google'i valik on role=menuitem; tavalise tekstilokatsiooni klõps jääb
+  // menüü <li> elemendi alla ja CTA jääb märkamatult lisamata.
   if (post.ctaUrl) {
-    const addBtn = bizFrame.getByRole("button", { name: /^(\+?\s*)?nupp$/i }).first()
-    if (await addBtn.isVisible().catch(() => false)) {
-      await addBtn.click()
-      await page.waitForTimeout(1500)
-      const learnMore = bizFrame.getByText(/lisateave|küsi pakkumist/i).first()
-      if (await learnMore.isVisible().catch(() => false)) await learnMore.click()
-      await page.waitForTimeout(1000)
-      const linkField = bizFrame.locator('input[type="url"], input[placeholder*="http"], input[aria-label*="link" i], input[aria-label*="URL" i]').first()
-      if (await linkField.isVisible().catch(() => false)) {
-        await linkField.fill(post.ctaUrl)
-        await page.waitForTimeout(500)
-      }
-    }
+    const addBtn = bizFrame.getByText(/^\+?\s*Nupp$/i).first()
+    await addBtn.waitFor({ timeout: 10000 })
+    await addBtn.click()
+    await page.waitForTimeout(1000)
+    await bizFrame.getByText("Puudub", { exact: true }).first().click()
+    await bizFrame.getByRole("menuitem", { name: "Lisateave", exact: true }).click()
+    const linkField = bizFrame.locator('input[type="url"]').first()
+    await linkField.waitFor({ timeout: 10000 })
+    await linkField.fill(post.ctaUrl)
+    if (await linkField.inputValue() !== post.ctaUrl) throw new Error("CTA lingi täitmine ebaõnnestus")
   }
   await page.screenshot({ path: path.join(SHOTS, "gbp-05-filled.png") })
 
-  // Turvakontroll: tekst peab päriselt väljas olema — tühja postitust ei avaldata
+  // Turvakontroll: tekst ja CTA peavad päriselt väljadel olema.
   const fieldValue = await textbox.inputValue().catch(() => "")
-  if (!fieldValue.includes(post.text.slice(0, 40))) {
-    console.error("TURVAPEATUS: tekstiväli ei sisalda postitusteksti — EI avalda. Vaata tmp/gbp-05-filled.png")
+  const ctaValue = post.ctaUrl
+    ? await bizFrame.locator('input[type="url"]').first().inputValue().catch(() => "")
+    : post.ctaUrl
+  if (!fieldValue.includes(post.text.slice(0, 40)) || (post.ctaUrl && ctaValue !== post.ctaUrl)) {
+    console.error("TURVAPEATUS: tekst või CTA link ei ole korrektselt täidetud — EI avalda. Vaata tmp/gbp-05-filled.png")
     await ctx.close()
     process.exit(3)
   }
@@ -170,6 +175,14 @@ async function main() {
   await publishBtn.waitFor({ timeout: 15000 })
   await publishBtn.click()
   await page.waitForTimeout(8000)
+
+  // Google pakub postitust ka teistele kontoprofiilidele. Seda EI tohi teha:
+  // sulge kopeerimisdialoog alati „Jäta vahele" kaudu, valimata ühtegi profiili.
+  const copyDialog = bizFrame.getByText("Postituse kopeerimine", { exact: true })
+  if (await copyDialog.isVisible().catch(() => false)) {
+    await bizFrame.getByRole("button", { name: "Jäta vahele", exact: true }).click()
+    await page.waitForTimeout(3000)
+  }
   await page.screenshot({ path: path.join(SHOTS, "gbp-06-published.png") })
   console.log("AVALDATUD (kontrolli tmp/gbp-06-published.png). URL:", page.url())
   await ctx.close()

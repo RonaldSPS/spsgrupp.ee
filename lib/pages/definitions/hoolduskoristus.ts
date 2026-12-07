@@ -93,6 +93,7 @@ export const en: OutdoorServicePageData = {
     { label: "Office cleaning", href: "/koristusteenus/kontori-koristus" },
     { label: "Retail cleaning", href: "/koristusteenus/kaubanduspindade-koristus" },
     { label: "Industrial facility cleaning", href: "/koristusteenus/tootmishoonete-koristus" },
+    { label: "Cleaning services in Tallinn", href: "/koristusteenus" },
     { label: "Deep cleaning", href: "/puhastusteenused/suurpuhastus" },
   ],
   reasonsTitle: "Why choose SPS Grupp as your regular cleaning partner?",

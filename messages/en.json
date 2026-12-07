@@ -317,7 +317,7 @@
   },
   "koristusteenus": {
     "seo": {
-      "serviceName": "Professional Cleaning Services in Tallinn",
+      "serviceName": "Cleaning Services in Tallinn",
       "serviceDescription": "Regular cleaning services for offices, commercial spaces and industrial facilities in Tallinn. ISO 9001, flexible scheduling.",
       "breadcrumbAvaleht": "Home",
       "breadcrumbKoristusteenus": "Cleaning Services"
@@ -332,7 +332,9 @@
       "q3": "What happens if the cleaning quality does not meet expectations?",
       "a3": "The site manager monitors quality regularly and helps resolve shortcomings quickly. Our activities are covered by liability insurance subject to the terms of the insurance contract.",
       "q4": "Do you use environmentally friendly cleaning products?",
-      "a4": "We prefer certified and lower environmental impact cleaning products wherever the surface and safety requirements allow. We follow ISO 14001 environmental management system requirements."
+      "a4": "We prefer certified and lower environmental impact cleaning products wherever the surface and safety requirements allow. We follow ISO 14001 environmental management system requirements.",
+      "q5": "What are cleaning services in Tallinn and who are they for?",
+      "a5": "Cleaning services in Tallinn and Harjumaa provide regular maintenance for business premises, including offices, shopping centres, production facilities, schools and other commercial properties. They suit businesses looking for a contract-based solution with a dedicated team and regular quality control by a site manager. Prices start from €1.20/m² per month."
     },
     "hero": {
       "ariaLabel": "Cleaning Services",
@@ -342,7 +344,7 @@
       "chip2Sub": "certified systems",
       "chip3Title": "More than 300",
       "chip3Sub": "employees",
-      "h1Line1": "Regular cleaning services for business premises",
+      "h1Line1": "Cleaning services for business premises",
       "h1Line2": "in Tallinn and Harjumaa",
       "description": "Regular maintenance for offices, retail spaces and industrial facilities. Flexible scheduling, trained staff and regular quality control. Indicative price from <strong>€1.20/m² per month</strong>. Free site assessment and a tailored quote.",
       "ctaButton": "Request a free cleaning service quote",
@@ -384,10 +386,10 @@
       "item5Desc": "corridors, stairwells, elevators",
       "item6Title": "Sanitary Facility Disinfection",
       "item6Desc": "including supply replenishment",
-      "item7Title": "Flexible Scheduling",
-      "item7Desc": "daily, 2–5 times per week or at the required frequency",
-      "item8Title": "Regular Cleaning",
-      "item8Desc": "recurring contract cleaning 1–7 times per week"
+      "item7Title": "Regular Cleaning",
+      "item7Desc": "recurring contract cleaning 1–7 times per week",
+      "item8Title": "Flexible Scheduling",
+      "item8Desc": "daily, 2–5 times per week or at the required frequency"
     },
     "whyUs": {
       "tag": "Why Us",
@@ -416,8 +418,8 @@
   },
   "kontoriKoristus": {
     "seo": {
-      "serviceName": "Office Cleaning Services in Tallinn",
-      "serviceDescription": "Commercial office cleaning services in Tallinn and Harjumaa from €1.20/m² per month. Contract-based maintenance cleaning for businesses of every size. Free assessment, ISO 9001.",
+      "serviceName": "Office Cleaning in Tallinn",
+      "serviceDescription": "Regular office cleaning in Tallinn and Harjumaa from €1.20/m² per month. Contract-based maintenance for businesses of every size. Free assessment, ISO 9001.",
       "breadcrumbHome": "Home",
       "breadcrumbService": "Cleaning Services",
       "breadcrumbCurrent": "Office Cleaning"
@@ -472,7 +474,10 @@
       "link2": "Carpet cleaning",
       "link3": "Floor maintenance",
       "link4": "Disinfection",
-      "link5": "Office cleaning checklist"
+      "link5": "Office cleaning checklist",
+      "link6": "Regular cleaning",
+      "link7": "Deep cleaning",
+      "link8": "Cleaning services"
     },
     "whyUs": {
       "tag": "Why Us",

@@ -207,7 +207,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "id": 9002,
-    "title": "Suurpuhastus: millal tellida ja mida see sisaldab?",
+    "title": "Millal tasub suurpuhastust tellida ja mida teenus sisaldab?",
     "slug": "suurpuhastus-millal-tellida-ja-mida-see-sisaldab",
     "date": "2026-09-11 12:00:00",
     "excerpt": "Millal vajab kontor või äripind suurpuhastust, mida see täpsemalt sisaldab ja kui palju teenus 2026. aastal maksab? Praktiline ülevaade koos hinnainfo ja ajakavaga.",

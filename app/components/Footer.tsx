@@ -34,12 +34,14 @@ export default function Footer({ animDelay }: { animDelay?: number }) {
 
   const footerColumns = [
     { items: [
+      { label: t("cleaningServices"), href: "/koristusteenus/" },
       { label: m("officeCleaning"), href: "/koristusteenus/kontori-koristus/" },
       { label: m("maintenanceCleaning"), href: "/koristusteenus/hoolduskoristus/" },
       { label: m("commercialCleaning"), href: "/koristusteenus/kaubanduspindade-koristus/" },
       { label: m("industrialCleaning"), href: "/koristusteenus/tootmishoonete-koristus/" },
     ]},
     { items: [
+      { label: t("specialCleaning"), href: "/puhastusteenused/" },
       { label: m("carpetCleaning"), href: "/puhastusteenused/vaipade-puhastus/" },
       { label: m("deepCleaning"), href: "/puhastusteenused/suurpuhastus/" },
       { label: m("floorMaintenance"), href: "/puhastusteenused/porandate-hooldus/" },

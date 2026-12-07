@@ -188,8 +188,8 @@ function localizedText(locale: Exclude<Locale, "et">): CleaningHubText {
     problemP3Link3: str(problem.paragraph3Link3),
     problemP3Mid3: str(problem.paragraph3Mid3),
     problemP3Link4: str(problem.paragraph3Link4),
-    problemP3Mid4: str(problem.paragraph3Mid4) || etText.problemP3Mid4,
-    problemP3Link5: str(problem.paragraph3Link5) || etText.problemP3Link5,
+    problemP3Mid4: str(problem.paragraph3Mid4),
+    problemP3Link5: str(problem.paragraph3Link5),
     problemP3Post: str(problem.paragraph3Post) || etText.problemP3Post,
     servicesTag: str(services.tag) || etText.servicesTag,
     servicesHeading: str(services.heading) || etText.servicesHeading,
@@ -211,7 +211,7 @@ function localizedText(locale: Exclude<Locale, "et">): CleaningHubText {
     pricingDescription: str(pricing.description) || etText.pricingDescription,
     footerTitle: str(footerCta.title) || etText.footerTitle,
     footerDescription: str(footerCta.description) || etText.footerDescription,
-    faq: [0, 1, 2, 3, 4].map((index) => ({
+    faq: [0, 1, 2, 3, 4, 5].map((index) => ({
       q: str(faq[`q${index}`]) || etText.faq[index].q,
       a: str(faq[`a${index}`]) || etText.faq[index].a,
     })),
@@ -318,7 +318,8 @@ export function KoristusteenusPageView({ locale }: { locale: Locale }) {
               }}
             >
               <h1 className="text-[clamp(28px,4.2vw,56px)] font-bold text-white leading-[1.12] -tracking-[1px] mb-[18px]">
-                {t.h1Line1}<br />
+                {t.h1Line1}{" "}
+                <br />
                 <span className="text-[#3abeff]">{t.h1Line2}</span>
               </h1>
               <p

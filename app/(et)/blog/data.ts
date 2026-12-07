@@ -180,3 +180,37 @@ export function getRelatedPosts(post: BlogPost, count = 3): BlogPost[] {
   }
   return related
 }
+
+/**
+ * Blogist teenuselehele viivad siselingid täpse ankrutekstiga.
+ * Põhjus (04.12.2026 raport): Google näitas „hoolduskoristus”, „suurpuhastus”
+ * ja „äripindade koristus” päringutel blogipostitusi, kuigi konversiooniline
+ * maandumisleht on teenuseleht. Blogi peab suunama teenusele, mitte teda
+ * asendama (kliendi direktiiv 23.10.2026).
+ */
+export interface BlogServiceLink {
+  href: string
+  label: string
+}
+
+const SERVICE_LINKS: { match: RegExp; link: BlogServiceLink }[] = [
+  { match: /hoolduskoristus/i, link: { href: "/koristusteenus/hoolduskoristus", label: "Hoolduskoristus" } },
+  { match: /suurpuhastus/i, link: { href: "/puhastusteenused/suurpuhastus", label: "Suurpuhastus" } },
+  { match: /akende/i, link: { href: "/koristusteenus/valikoristus/akende-pesu", label: "Akende pesu" } },
+  { match: /vaip/i, link: { href: "/puhastusteenused/vaipade-puhastus", label: "Vaipade puhastus" } },
+  { match: /kontori/i, link: { href: "/koristusteenus/kontori-koristus", label: "Kontori koristus" } },
+  { match: /puhastusteenus/i, link: { href: "/puhastusteenused", label: "Puhastusteenused" } },
+]
+
+export function getServiceLinksForPost(post: Pick<BlogPost, "title" | "slug">): BlogServiceLink[] {
+  const haystack = `${post.title} ${post.slug}`
+  const links: BlogServiceLink[] = []
+  for (const rule of SERVICE_LINKS) {
+    if (rule.match.test(haystack) && !links.some((l) => l.href === rule.link.href)) links.push(rule.link)
+  }
+  // Hub on alati teine link: „koristusteenused” peab suunduma hubile, mitte
+  // kontori-koristuse lehele (GSC: 74 näitamist, pos 32, vale maandumisleht).
+  const hub: BlogServiceLink = { href: "/koristusteenus", label: "Koristusteenused" }
+  if (!links.some((l) => l.href === hub.href)) links.push(hub)
+  return links.slice(0, 2)
+}

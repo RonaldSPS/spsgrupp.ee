@@ -47,7 +47,9 @@ const FAMILY_TARGET_PAGES: Record<string, string> = {
   toostuskoristus: "/koristusteenus/tootmishoonete-koristus",
   "ehitusprahi-aravedu": "/ehitusprahi-aravedu",
   "ru-kliining": "/ru/услуги-по-уборке-в-таллинне",
-  "en-cleaning": "/en/cleaning-services-in-tallinn",
+  "en-cleaning-company": "/en/",
+  "en-cleaning-services": "/en/cleaning-services-in-tallinn",
+  "en-facade-cleaning": "/en/outdoor-cleaning-and-grounds-care/facade-cleaning",
 }
 
 /** Normaliseeri lehe URL võrdluseks: pathname, dekodeeritud, ilma lõpu-kaldkriipsuta, lowercase. */
@@ -94,7 +96,9 @@ export const KEYWORD_FAMILIES: KeywordFamilyDef[] = [
   { id: "toostuskoristus", label: "tööstuskoristus", pattern: /tööstus\w*\s*(korist|puhast)/i },
   { id: "ehitusprahi-aravedu", label: "ehitusprahi/jäätmete äravedu", pattern: /äravedu|ära\s?vedu|ehituspraht|ehitusprahi|ehitusjäätme|konteineri?\w*\s+(rent|tellim)|prahi/i },
   { id: "ru-kliining", label: "клининг (RU)", pattern: /клининг|уборка|мойка окон|вывоз мусора/i },
-  { id: "en-cleaning", label: "cleaning company/services (EN)", pattern: /cleaning\s+(compan|service)|facade cleaning/i },
+  { id: "en-cleaning-company", label: "cleaning company (EN)", pattern: /cleaning\s+compan(?:y|ies)\b/i },
+  { id: "en-cleaning-services", label: "cleaning services (EN)", pattern: /cleaning\s+services?\b/i },
+  { id: "en-facade-cleaning", label: "facade cleaning (EN)", pattern: /facade\s+cleaning\b/i },
 ]
 
 /** Impression-weighted average position of matching rows (null when no impressions). */
@@ -150,6 +154,11 @@ export function computeFamilyStats(
 /** Brand queries (excluded from "new keyword" discovery - not interesting). */
 const BRAND_RE = /\bsps\b|sps[\s-]?(grupp|group)/i
 
+/** Shared brand convention for query discovery and GSC attribution. */
+export function isBrandQuery(query: string): boolean {
+  return BRAND_RE.test(query)
+}
+
 /** Queries with real impressions now that were absent/invisible in the previous period. */
 export function findNewQueries(
   current: GscQuery[],
@@ -161,7 +170,7 @@ export function findNewQueries(
   return current
     .filter((q) => q.impressions >= minImpressions)
     .filter((q) => (prevByQuery.get(q.query) ?? 0) < minImpressions / 2)
-    .filter((q) => !BRAND_RE.test(q.query))
+    .filter((q) => !isBrandQuery(q.query))
     .sort((a, b) => b.impressions - a.impressions)
     .map((q) => {
       const carrier = dominantPage(queryPage.filter((r) => r.query === q.query))

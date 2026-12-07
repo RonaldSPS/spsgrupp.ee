@@ -51,8 +51,10 @@ const OUTDOOR_SIGNAL =
  * või sõnum algab test-sõnaga ("testing, puhastage 45 tuutu" muster).
  */
 const TEST_ACTOR = /outline/i
-/** Alguses test-sõna VÕI sõnumis ise deklareeritud proovipäring ("See on päringu proov" — kliendi oma test 25.09.2026). */
-const TEST_MESSAGE = /^\s*(test|testing|testimine|testimaks)\b|päringu?\s+proov\b/i
+/** Alguses test-sõna VÕI sõnumis ise deklareeritud proovipäring/mõõtmistest
+ * ("See on päringu proov", "Mõõtmise test, palun mitte müügipäringuna töödelda").
+ * URL-i gtm_debug parameeter üksi testpäringut EI tõesta — hinnatakse sõnumi sisu. */
+const TEST_MESSAGE = /^\s*(test|testing|testimine|testimaks)\b|päringu?\s+proov\b|mõõtmise\s+test\w*/i
 
 export function isTestSubmission(row: FormSubmission): boolean {
   return (

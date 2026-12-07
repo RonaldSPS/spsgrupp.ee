@@ -41,10 +41,31 @@ if (!CLIENT_ID || !CLIENT_SECRET || !REFRESH_TOKEN) {
   process.exit(1)
 }
 
+function hasZeroGbpQuota(data: Record<string, unknown>): boolean {
+  return JSON.stringify(data).includes('"quota_limit_value":"0"')
+}
+
+function printGbpErrorGuidance(data: Record<string, unknown>) {
+  if (hasZeroGbpQuota(data)) {
+    console.error("-> GBP API põhiluba puudub (kvoot 0). Esita https://support.google.com/business/contact/api_default vormil \"Application for Basic API Access\" project number 329535193111 jaoks — MITTE quota increase.")
+  } else {
+    console.error("-> Kontrolli, kas vajalik GBP API on projektis spsgrupp lubatud ja konto on profiili omanik/haldur.")
+  }
+}
+
 async function apiGet(url: string, token: string): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>
-  return { ok: res.ok, status: res.status, data }
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>
+    // Nullkvoot = projektil pole GBP API põhiluba; ootamine seda ei muuda.
+    if (res.status !== 429 || attempt === 4 || hasZeroGbpQuota(data)) return { ok: res.ok, status: res.status, data }
+
+    const retryAfter = Number(res.headers.get("retry-after"))
+    const delaySeconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : attempt * 20
+    console.log(`API 429 (minutikvoot) — ootan ${delaySeconds} s ja proovin uuesti (${attempt}/3).`)
+    await new Promise((resolve) => setTimeout(resolve, delaySeconds * 1000))
+  }
+  throw new Error("Unreachable")
 }
 
 const READ_MASK = [
@@ -76,7 +97,7 @@ async function main() {
   const accounts = await apiGet("https://mybusinessaccountmanagement.googleapis.com/v1/accounts", token)
   if (!accounts.ok) {
     console.error("accounts.list failed:", accounts.status, JSON.stringify(accounts.data).slice(0, 400))
-    console.error("-> Is the My Business Account Management API enabled in project spsgrupp?")
+    printGbpErrorGuidance(accounts.data)
     process.exit(1)
   }
   const accountList = (accounts.data.accounts as Array<Record<string, unknown>>) ?? []
@@ -98,7 +119,7 @@ async function main() {
     }
     if (!locs.ok) {
       console.error(`\nlocations.list failed for ${accName}:`, locs.status, JSON.stringify(locs.data).slice(0, 400))
-      console.error("-> Is the My Business Business Information API enabled in project spsgrupp?")
+      printGbpErrorGuidance(locs.data)
       continue
     }
     const locations = (locs.data.locations as Array<Record<string, unknown>>) ?? []

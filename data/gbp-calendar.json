@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-12",
+  "updatedAt": "2026-11-27",
   "startMonday": "2026-10-26",
   "rhythm": {
     "gbpPost": "1x nädalas (avalda E–K, nädala teema)",
@@ -77,11 +77,12 @@
       "theme": "Lumekoristus töös (foto-postitus)",
       "blogTopic": "(kui lumi maas) Kuidas hoiame objektid ligipääsetavad kogu talve: lumekoristus praktikas",
       "post": {
-        "text": "Esimene lumi on maas — meie tehnika töötab klientide parklates ja sissepääsudel varahommikul. Lumekoristus ja libedusetõrje hooajalepinguga: ilmajälgimine ja reageerimine ka nädalavahetustel ja pühadel. Sinu objekt võiks olla järgmine.",
+        "text": "Lumekoristuse ja libedusetõrje hooajaleping aitab hoida sinu objekti parklad, kõnniteed ja sissepääsud kogu talve ligipääsetavana. SPS Grupp jälgib ilma ja reageerib kokkulepitud graafiku alusel ka nädalavahetustel ja pühadel. Küsi oma objektile hooajalepingu pakkumist.",
         "ctaUrl": "https://spsgrupp.ee/koristusteenus/valikoristus/lumekoristus/",
         "photoIdea": "OTSEVÄRSKE lumetöö foto samalt nädalalt"
       },
-      "photoTask": "2 fotot: lumetõrje tehnika töös kliendiobjektil (At work) — päris hooajaline sisu toimib parimalt"
+      "photoTask": "2 fotot: lumetõrje tehnika töös kliendiobjektil (At work) — päris hooajaline sisu toimib parimalt",
+      "done": "avaldatud 27.11.2026 (gbp-post.ts) ilma foto-lisata; CTA „Lisateave“ → /koristusteenus/valikoristus/lumekoristus/ lisatud redigeerimisega ja on Google'i kontrollis (Ootel)"
     },
     {
       "weekStart": "2026-12-07",
