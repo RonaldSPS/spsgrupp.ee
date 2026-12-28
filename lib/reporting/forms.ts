@@ -92,6 +92,28 @@ export function isJobSeeker(row: FormSubmission): boolean {
   )
 }
 
+/**
+ * „Ainult kontaktandmed" päring (lisatud 28.12.2026): kontaktivormil on
+ * sõnumina ainult telefon/messengeri info ilma teenuse- või objekti
+ * kirjelduseta (nt „If you can't reach me by phone, message me on MAX or
+ * WhatsApp +79156095894"). Selline rida JÄÄB kontaktpäringuks (contact arvu
+ * sisse), aga märgistatakse eraldi, et „3 päringut" ei paisutaks
+ * konversioonipilti ega loeks seda päris hinnapäringuna.
+ */
+const CONTACT_ONLY_SIGNAL =
+  /\b(whatsapp|viber|telegram|signal|sms|max)\b|@[\w.+-]+\.\w+|https?:\/\/|\+?\d[\d\s\-()]{6,}\d|phone|telefon\w*|helista\w*|kirjuta\w*|message\s+me|call\s+me|contact\s+me/i
+/** Iga teenuse/objekti sõna välistab „ainult kontaktandmed" tõlgenduse. */
+const SERVICE_TOPIC_SIGNAL =
+  /korist\w*|puhast\w*|hoold\w*|cleaning|clean\b|уборк\w*|чист\w*|akn\w*|akend\w*|põrand\w*|kontor\w*|büroo\w*|äripind\w*|ruum\w*\b|m²|m2\b|ruutmeet\w*|pakkum\w*|hinnap\w*|hinda\b|tellim\w*|remont\w*|ehitus\w*|lum\w*|muru\w*|parkla\w*|hoov\w*|fassaad\w*|vaip\w*|sanitaar\w*|\bwc\b|tualet\w*|korter\w*|maja\b|pesu\b|pesem\w*/i
+
+export function isContactOnly(row: FormSubmission): boolean {
+  if (row.form !== "contact") return false
+  const msg = (row.message || "").trim()
+  if (!msg) return false
+  if (SERVICE_TOPIC_SIGNAL.test(msg)) return false
+  return CONTACT_ONLY_SIGNAL.test(msg)
+}
+
 /** Exported for tests. */
 export function classifyMaintenance(company: string, message: string): LeadMaintenance {
   if (MAINTENANCE_SIGNAL.test(message)) return "yes"
@@ -144,17 +166,19 @@ function toLead(row: FormSubmission): LeadRow {
     source: row.source,
     pageUrl: row.pageUrl,
     summary: row.message.replace(/\s+/g, " ").trim().slice(0, 160),
+    contactOnly: isContactOnly(row),
   }
 }
 
 function aggregate(rows: FormSubmission[], leads: LeadRow[] | null): FormsPeriod {
-  const out: FormsPeriod = { contact: 0, career: 0, spam: 0, gclidLeads: 0, maintenanceLeads: 0, feeTotal: 0, profitTotal: 0 }
+  const out: FormsPeriod = { contact: 0, career: 0, spam: 0, gclidLeads: 0, maintenanceLeads: 0, feeTotal: 0, profitTotal: 0, contactOnly: 0 }
   for (const row of rows) {
     if (row.isSpam) {
       out.spam += 1
       continue
     }
     if (row.form === "contact") out.contact += 1
+    if (row.form === "contact" && isContactOnly(row)) out.contactOnly = (out.contactOnly ?? 0) + 1
     if (row.form === "career") out.career += 1
     if (row.form === "contact" && row.gclid) out.gclidLeads += 1
     const fee = Number(row.fee)

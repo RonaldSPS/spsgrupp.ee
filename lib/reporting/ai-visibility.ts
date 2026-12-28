@@ -295,6 +295,32 @@ const PROVIDERS: AiProvider[] = [
   },
 ]
 
+/** Kõik toetatud AI-teenused (sõltumata võtmetest). */
+export const ALL_AI_PROVIDER_IDS: string[] = PROVIDERS.map((p) => p.id)
+
+export interface AiLocaleBreakdown {
+  locale: string
+  mentioned: number
+  asked: number
+}
+
+/**
+ * Mainimiste jaotus keele kaupa (ET/EN/RU) ühe teenuse vastuste põhjal.
+ * Kasutatakse raporti insaitides, LLM-digestis ja e-kirjas: nt „openai ET 0/7,
+ * EN 2/3, RU 2/2" — keeleline lõhe on tegevust vajav tulemus (28.12.2026).
+ */
+export function summarizeProviderLocales(
+  provider: { prompts: { locale: string; sps: boolean | null }[] },
+): AiLocaleBreakdown[] {
+  const out: AiLocaleBreakdown[] = []
+  for (const locale of ["et", "en", "ru"]) {
+    const rows = provider.prompts.filter((r) => r.locale === locale && r.sps !== null)
+    if (rows.length === 0) continue
+    out.push({ locale, mentioned: rows.filter((r) => r.sps === true).length, asked: rows.length })
+  }
+  return out
+}
+
 /** Millised teenused on seadistatud (võti keskkonnas olemas). */
 export function activeAiProviders(): string[] {
   return PROVIDERS.filter((p) => process.env[p.envKey]).map((p) => p.id)

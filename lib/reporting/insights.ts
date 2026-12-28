@@ -11,9 +11,11 @@
 
 import type {
   AdsData,
+  AiVisibilityData,
   FormsData,
   FormsPeriod,
   Ga4Data,
+  GeoGridData,
   GscData,
   Insight,
   KeywordFamilyStat,
@@ -22,6 +24,8 @@ import type {
 } from "./types"
 import { TARGET_REGION } from "./strategy"
 import { KEYWORD_FAMILIES, pageMatchesTarget } from "./keyword-families"
+import { ALL_AI_PROVIDER_IDS, summarizeProviderLocales } from "./ai-visibility"
+import { pageMetadata } from "@/lib/metadata-registry"
 
 /** Pre-launch organic baseline (20.07–16.08.2026): 9,0 GSC klikki päevas. */
 const PRE_LAUNCH_CLICKS_PER_DAY = 9.0
@@ -68,6 +72,39 @@ function gscInsights(gsc: GscData, out: Insight[]): void {
       detail: "Baasjoon 9,0 klikki/päevas on fikseeritud perioodist 20.07–16.08.2026 (enne uut lehte).",
       action: "Prioritiseeri suurima mahuga käeulatus-perekonnad (pos 4–15) — need annavad kiireima klikkide tagasitõusu.",
     })
+  }
+
+  /* Ühe päeva näitamiste hüpe (lisatud 28.12.2026): 23.12.2026 oli 1164
+   * näitamist vs päevane mediaan ~400 ja ainult 2 klikki. Selline päev
+   * moonutab nädala CTR-i ja positsiooni ja ei ole trend. */
+  if (gsc.daily && gsc.daily.length >= 5) {
+    const totalImpressions = gsc.daily.reduce((s, d) => s + d.impressions, 0)
+    const totalClicks = gsc.daily.reduce((s, d) => s + d.clicks, 0)
+    const sortedImpressions = gsc.daily.map((d) => d.impressions).sort((a, b) => a - b)
+    const median = sortedImpressions[Math.floor(sortedImpressions.length / 2)]
+    const peak = [...gsc.daily].sort((a, b) => b.impressions - a.impressions)[0]
+    const peakCtr = peak && peak.impressions > 0 ? peak.clicks / peak.impressions : 0
+    const weekCtr = totalImpressions > 0 ? totalClicks / totalImpressions : 0
+    if (
+      peak &&
+      median > 0 &&
+      peak.impressions >= median * 2 &&
+      peak.impressions >= 200 &&
+      peak.impressions / totalImpressions >= 0.2 &&
+      peakCtr < 0.005 &&
+      weekCtr > peakCtr
+    ) {
+      const ddmm = `${peak.date.slice(8, 10)}.${peak.date.slice(5, 7)}`
+      const restImpressions = totalImpressions - peak.impressions
+      const restClicks = totalClicks - peak.clicks
+      out.push({
+        area: "seo",
+        severity: "warning",
+        title: `Näitamiste hüpe ${ddmm} (${peak.impressions} näitamist, ${peak.clicks} klikki) moonutab nädala CTR-i`,
+        detail: `Päevane mediaan ${median} näitamist, kuid ${ddmm} oli ${peak.impressions} näitamist (${Math.round((peak.impressions / totalImpressions) * 100)} % kogu nädalast) ja ainult ${peak.clicks} klikki (CTR ${(peakCtr * 100).toFixed(2).replace(".", ",")} %). Ülejäänud päevad kokku: ${restImpressions} näitamist ja ${restClicks} klikki (CTR ${restImpressions > 0 ? ((restClicks / restImpressions) * 100).toFixed(2).replace(".", ",") : "0,00"} %).`,
+        action: `Kontrolli GSC-s päevade lõikes (Performance → Date), kas ${ddmm} oli automatiseeritud liiklus, rank-tracker või Google'i andmeanomaalia. Ära tee CTR-i ega positsiooni järeldusi selle ühe päeva põhjal ja võrdle järgmist nädalat ülejäänud päevade tasemega.`,
+      })
+    }
   }
 
   /* --- keyword families --- */
@@ -169,14 +206,22 @@ function gscInsights(gsc: GscData, out: Insight[]): void {
   for (const f of lowCtr.slice(0, 3)) {
     const ctr = (f.current.clicks / f.current.impressions) * 100
     const wrongTarget = f.carrierMatchesTarget === false && f.targetPage
+    /* 28.12.2026: Google võib juba optimeeritud title'i asendada H1-ga (nt
+     * kontori-koristuse lehe title sisaldab aastat ja hinda, aga SERP näitas
+     * H1-i). Seega enne uut ümberkirjutust kontrolli, mida title juba sisaldab,
+     * ja diagnoosi põhjus (intent, SERP-i AI Overview, seade/riik). */
+    const currentTitle = f.targetPage ? pageMetadata[f.targetPage]?.title : undefined
+    const titleAlreadyOptimized = Boolean(currentTitle && /\d{4}|€|alates|hind/i.test(currentTitle))
     out.push({
       area: "seo",
       severity: "opportunity",
       title: `Madal CTR hea positsiooni juures: „${f.label}" (${ctr.toFixed(1).replace(".", ",")} %, pos ${fmtPos(f.current.position)})`,
-      detail: `${f.current.impressions} näitamist, aga vaid ${f.current.clicks} klikki — esilehel olemine ei too klikke.${f.carrier ? ` Maandumisleht: ${f.carrier.page}` : ""}${wrongTarget ? ` (vale leht — õige: ${f.targetPage})` : ""}`,
+      detail: `${f.current.impressions} näitamist, aga vaid ${f.current.clicks} klikki — esilehel olemine ei too klikke.${f.carrier ? ` Maandumisleht: ${f.carrier.page}` : ""}${wrongTarget ? ` (vale leht — õige: ${f.targetPage})` : ""}${currentTitle ? ` Sihtlehe praegune title: „${currentTitle}".` : ""}`,
       action: wrongTarget
         ? `${carrierLine(f)}Enne CTR-rünnakut lahenda maandumisleht: optimeeri ${f.targetPage} title/meta (number/aasta, konkreetne kasu, piirkond) ja suuna siselingid sinna, et Google näitaks õiget lehte.`
-        : `${carrierLine(f)}Kirjuta title + meta description ümber: number/aasta, konkreetne kasu (nt „tasuta hindamine 24h“), piirkond. CTR-rünnaku meetod on varem tõestanud (kogu saidi CTR 2,4 % → 2,9 %).`,
+        : titleAlreadyOptimized
+          ? `${carrierLine(f)}Sihtlehe title sisaldab juba aastat/hinda/piirkonda — enne title + meta description ümberkirjutust diagnoosi põhjus: kontrolli GSC-s seadet/riiki ja query×page andmeid, vaata tegelikku SERP-i (AI Overview, reklaamid, lokaalne plokk) ja otsija kavatsust (kas tööotsija?). Kui title on juba korras, paranda maandumislehe pakkumist, CTA-d ja siselinke. CTR-rünnaku meetod on varem tõestanud (kogu saidi CTR 2,4 % → 2,9 %).`
+          : `${carrierLine(f)}Kirjuta title + meta description ümber: number/aasta, konkreetne kasu (nt „tasuta hindamine 24h“), piirkond. CTR-rünnaku meetod on varem tõestanud (kogu saidi CTR 2,4 % → 2,9 %).`,
     })
   }
 
@@ -376,6 +421,20 @@ function matchesKeywordFamily(term: string): boolean {
   return KEYWORD_FAMILIES.some((f) => f.pattern.test(term))
 }
 
+/** Võrdlusperioodi silt (dd.mm–dd.mm) päringute aknas dateeritud kujul.
+ *  „Eelmine nädal" üksi läks vastuollu eelmise raporti enda numbriga, sest
+ *  päringute aken jookseb genereerimishetkeni ja võrdlusaken ei kattu
+ *  täpselt sellega, mida eelmine e-kiri näitas (11.12.2026 tagasiside). */
+function prevWindowLabel(forms: FormsData): string {
+  const w = forms.window
+  if (!w?.prevStart || !w?.prevEnd) return "Eelmine nädal"
+  const f = (d: string) => {
+    const [, m, day] = d.split("-")
+    return `${day}.${m}`
+  }
+  return `Eelmine periood (${f(w.prevStart)}–${f(w.prevEnd)})`
+}
+
 /** Märkus arvestusest välja jäetud ridade kohta (testpäringud + tööotsingud). */
 function excludedNote(c: FormsPeriod): string {
   const parts: string[] = []
@@ -387,13 +446,17 @@ function excludedNote(c: FormsPeriod): string {
 function formsInsights(forms: FormsData, ads: AdsData | null, out: Insight[]): void {
   const c = forms.current
   const p = forms.previous
+  const contactOnly = c.contactOnly ?? 0
+  const contactOnlyNote = contactOnly > 0
+    ? ` Neist ${contactOnly} on ainult kontaktandmete jätmised (ilma teenuse kirjelduseta) — ei ole hinnapäringud.`
+    : ""
 
   if (c.contact < WEEKLY_CONTACT_GOAL) {
     out.push({
       area: "forms",
       severity: "warning",
       title: `Kontaktpäringuid tuli ${c.contact} (eesmärk ≥${WEEKLY_CONTACT_GOAL}/nädal = ≥15/kuu)`,
-      detail: `Eelmine nädal: ${p.contact}. Päris päringud (DB) on konversioonide tõde — GA4 key events'i ei kasutata topelt-loenduse tõttu.${excludedNote(c)}`,
+      detail: `${prevWindowLabel(forms)}: ${p.contact}. Päris päringud (DB) on konversioonide tõde — GA4 key events'i ei kasutata topelt-loenduse tõttu.${contactOnlyNote}${excludedNote(c)}`,
       action: "Kui liiklus on korras, aga päringuid pole, on probleem konversioonis: lihtsusta vormi (vähem välju), too kontaktandmed lehe üles ja lisa usaldussignaale (klientide logod, arvustused).",
     })
   } else {
@@ -401,7 +464,7 @@ function formsInsights(forms: FormsData, ads: AdsData | null, out: Insight[]): v
       area: "forms",
       severity: "positive",
       title: `Kontaktpäringuid tuli ${c.contact} (eesmärk ≥${WEEKLY_CONTACT_GOAL}/nädal täidetud)`,
-      detail: `Eelmine nädal: ${p.contact}${c.feeTotal > 0 ? ` · tasu kokku ${c.feeTotal.toFixed(2).replace(".", ",")} €` : ""}${c.profitTotal > 0 ? ` · kasum ${c.profitTotal.toFixed(2).replace(".", ",")} €` : ""}.${excludedNote(c)}`,
+      detail: `${prevWindowLabel(forms)}: ${p.contact}${c.feeTotal > 0 ? ` · tasu kokku ${c.feeTotal.toFixed(2).replace(".", ",")} €` : ""}${c.profitTotal > 0 ? ` · kasum ${c.profitTotal.toFixed(2).replace(".", ",")} €` : ""}.${contactOnlyNote}${excludedNote(c)}`,
       action: "Hoia kursis, millistelt lehtedelt päringud tulevad (lehe-tabel allpool) — tugevda neid lehti veelgi.",
     })
   }
@@ -444,6 +507,22 @@ function formsInsights(forms: FormsData, ads: AdsData | null, out: Insight[]): v
     })
   }
 
+  /* Vastupidine kontroll (11.12.2026): Ads raporteerib konversioone, aga DB-s
+   * pole ühtki gclid-päringut. Konversioonid võivad olla telefoni/e-posti
+   * klikid või sekundaarsed toimingud, mitte vormid — seda ei tohi lugeda
+   * vormipäringuteks ega jätta ka vaikides kõrvale. */
+  if (ads?.available && ads.totals.conversions > 0 && c.gclidLeads === 0) {
+    out.push({
+      area: "forms",
+      severity: "warning",
+      title: `Ads raporteerib ${ads.totals.conversions} konversiooni, aga päringute andmebaasis pole ühtki Ads-päringut (gclid 0)`,
+      detail:
+        "Konversioonid võivad olla telefoni/e-posti klikid või sekundaarsed toimingud, mitte vormipäringud. Nõusolekuta külastajalt gclid-i ei salvestu, seega ei saa kõiki vorme Adsiga siduda.",
+      action:
+        "Vaata Ads'is konversioonide jaotust (Vormipäring vs Telefon/E-post vs muu). Kui tegu on vormikonversioonidega, otsi päring andmebaasist üles (nimi/e-post) ja hinda käsitsi.",
+    })
+  }
+
   if (c.gclidLeads > 0 && ads?.available && ads.totals.cost > 0) {
     const cpl = ads.totals.cost / c.gclidLeads
     /* Kliendi palve 06.11.2026: Ads'i maksumus ainult SISERUUMIDE (äripindade)
@@ -478,6 +557,100 @@ function formsInsights(forms: FormsData, ads: AdsData | null, out: Insight[]): v
       title: `Spämmi osakaal ${Math.round((c.spam / total) * 100)} % vormidest`,
       detail: `${c.spam} spämm-päringut ${total}-st — Turnstile + sisufilter töötavad, aga rünnak on kasvanud.`,
       action: "Kui spämm kordub samadelt domeenidelt, lisa need lib/spam.ts blokinimekirja; kaalu Turnstile'i nähtavat režiimi ajutiselt.",
+    })
+  }
+}
+
+/**
+ * Geo-grid (Google Maps / GBP kohalik nähtavus) leiud (lisatud 28.12.2026).
+ * Varem kandis geo-gridi-andmeid ainult e-kirja sektsioon: narratiiv ega
+ * reeglipõhised leiud ei maininud neid üldse, kuigi nt „kontori koristus"
+ * 0/27 on põhieesmärgi seisukohast kriitiline. Mõõdab Maps'i/äriprofiili
+ * nähtavust — need ei pea kattuma GSC orgaanilise otsingu positsioonidega.
+ */
+function geogridInsights(geogrid: GeoGridData, out: Insight[]): void {
+  const withTotal = geogrid.keywords
+    .map((k) => ({ k, total: k.points.length }))
+    .filter((x) => x.total > 0)
+
+  const weak = withTotal
+    .map((x) => ({ ...x, coverage: x.k.summary.found / x.total }))
+    .filter((x) => x.coverage < 0.25)
+    .sort((a, b) => a.coverage - b.coverage)
+
+  for (const { k, total, coverage } of weak.slice(0, 3)) {
+    const pct = Math.round(coverage * 100)
+    const deltaText = k.deltaAvgRank !== undefined
+      ? ` (muutus ${k.deltaAvgRank > 0 ? "+" : ""}${fmtPos(k.deltaAvgRank)} kohta vs eelmine nädal)`
+      : ""
+    out.push({
+      area: "seo",
+      severity: k.summary.found === 0 ? "warning" : "opportunity",
+      title: k.summary.found === 0
+        ? `Kaardi nähtavus puudub: „${k.keyword}" pole üheski mõõtepunktis top-20 seas (0/${total})`
+        : `Kaardi nähtavus nõrk: „${k.keyword}" leitud ${k.summary.found}/${total} mõõtepunktis (${pct} %)`,
+      detail: `Google Maps'i top-20-s leitud ${k.summary.found}/${total} punktis, top-10-s ${k.summary.top10}${k.summary.top3 > 0 ? `, top-3-s ${k.summary.top3}` : ""}, keskmine koht ${fmtPos(k.summary.avgRank)}${deltaText}. Leidmata punkt loetakse kohaks 21. Geo-grid mõõdab Google Maps'i / äriprofiili nähtavust ja ei pea kattuma GSC orgaanilise otsingu positsioonidega.`,
+      action: `Tugevda kohalikku nähtavust märksõnale „${k.keyword}": (1) Google Business Profile — lisa/ täpsusta teenust ja kategooriat, avalda GBP-postitusi sama teemaga, küsi arvustusi; (2) hoia NAP-andmed ühtsed (Google, Wikidata, kataloogid); (3) kontrolli, et sihtleht katab selle päringu selgelt (pealkiri, H1, hinnad, FAQ) ja et lehelt leiab kergesti pakkumise küsimise.`,
+    })
+  }
+
+  const improved = withTotal
+    .map((x) => ({ ...x, coverage: x.k.summary.found / x.total }))
+    .filter((x) => (x.k.deltaTop10 ?? 0) >= 3 || (x.k.deltaAvgRank ?? 0) <= -2)
+  for (const { k, total, coverage } of improved.slice(0, 2)) {
+    out.push({
+      area: "seo",
+      severity: "positive",
+      title: `Kaardi nähtavus paranes: „${k.keyword}" (keskmine koht ${fmtPos(k.summary.avgRank)})`,
+      detail: `${k.summary.found}/${total} mõõtepunktis top-20-s (${Math.round(coverage * 100)} %), top-10-s ${k.summary.top10}${k.deltaAvgRank !== undefined ? ` (muutus ${fmtPos(k.deltaAvgRank)} kohta vs eelmine nädal)` : ""}${k.deltaTop10 !== undefined ? `, top-10 muutus ${k.deltaTop10 > 0 ? "+" : ""}${k.deltaTop10}` : ""}.`,
+      action: "Kinnita suund: jätka sama märksõnaga sisu ja GBP-postitusi; ära muuda GBP kategooriaid enne, kui tulemus on kinnitust saanud.",
+    })
+  }
+}
+
+/**
+ * AI-nähtavuse leiud (lisatud 28.12.2026): peamine leid on keeleline lõhe
+ * (nt openai ET 0/7, EN 2/3, RU 2/2) ja see, milliseid AI-teenuseid ei
+ * mõõdetud (API võti puudub). Varem oli digestis ainult provider/mentioned/asked.
+ */
+function aiVisibilityInsights(ai: AiVisibilityData, out: Insight[]): void {
+  const providers = ai.providers.filter((p) => p.asked > 0)
+  if (providers.length === 0) return
+
+  const totalMentioned = providers.reduce((s, p) => s + p.mentioned, 0)
+  const totalAsked = providers.reduce((s, p) => s + p.asked, 0)
+  const skipped = ALL_AI_PROVIDER_IDS.filter((id) => !ai.providers.some((p) => p.provider === id))
+  const skippedNote = skipped.length > 0
+    ? ` Mõõdetud: ${providers.map((p) => p.provider).join(", ")}. Mõõtmata (API võti puudub): ${skipped.join(", ")}.`
+    : ""
+
+  const localeRows = providers.flatMap((p) =>
+    summarizeProviderLocales(p).map((b) => ({ provider: p.provider, ...b })),
+  )
+  const zero = localeRows.filter((r) => r.asked >= 2 && r.mentioned === 0)
+  const breakdown = providers
+    .map((p) =>
+      `${p.provider} ${summarizeProviderLocales(p).map((b) => `${b.locale.toUpperCase()} ${b.mentioned}/${b.asked}`).join(", ")}`,
+    )
+    .join("; ")
+
+  if (zero.length > 0) {
+    const zeroList = zero.map((r) => `${r.provider} ${r.locale.toUpperCase()} 0/${r.asked}`).join(", ")
+    const locales = [...new Set(zero.map((r) => r.locale.toUpperCase()))].join("/")
+    out.push({
+      area: "seo",
+      severity: "warning",
+      title: `AI-nähtavus: SPS jääb mainimata ${zeroList} (kokku ${totalMentioned}/${totalAsked})`,
+      detail: `Keeleline jaotus: ${breakdown}. Kui AI vastuses meid eraldi keeles ei mainita, ei jõua me selle keele küsimustest ka viiteid.${skippedNote}`,
+      action: `Tugevda ${locales}-keelseid masinloetavaid signaale: ${locales}-keelne FAQ-skeem ja teenuselehe sisu (hind, maht, protsess), ühtsed ettevõtte andmed (nimi, aadress, teenused) GBP-s, Wikidata kirjes ja kataloogides, ning ${locales}-keelne llms.txt. Kontrolli ka, et teenuseleht vastab samadele küsimustele, mida inimesed AI-lt küsivad.`,
+    })
+  } else if (totalMentioned > 0) {
+    out.push({
+      area: "seo",
+      severity: "positive",
+      title: `AI-nähtavus: SPS mainitud ${totalMentioned}/${totalAsked} päringus`,
+      detail: `Keeleline jaotus: ${breakdown}.${skippedNote}`,
+      action: "Hoia AI vastustes viidatud lehed värskena (hinnad, FAQ, teenuste kirjeldused) ja jälgi, kas mainimised püsivad.",
     })
   }
 }
@@ -552,6 +725,8 @@ export function buildInsights(snapshot: ReportSnapshot): Insight[] {
   const out: Insight[] = []
   if (snapshot.gsc) gscInsights(snapshot.gsc, out)
   if (snapshot.ga4) ga4Insights(snapshot.ga4, out, snapshot.pageViews)
+  if (snapshot.geogrid) geogridInsights(snapshot.geogrid, out)
+  if (snapshot.aiVisibility) aiVisibilityInsights(snapshot.aiVisibility, out)
   if (snapshot.ads) adsInsights(snapshot.ads, out)
   if (snapshot.forms) formsInsights(snapshot.forms, snapshot.ads, out)
   strategyInsights(snapshot, out)

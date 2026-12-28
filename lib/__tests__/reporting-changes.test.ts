@@ -185,6 +185,26 @@ test("buildSiteChanges: tühi aken -> 0 commiti ja tühjad grupid", () => {
   assert.deepEqual(out.newBlogPosts, [])
 })
 
+test("buildSiteChanges: märgib aegunud git-ajaloo (historyGeneratedAt enne akent)", () => {
+  const stale = buildSiteChanges(
+    [],
+    "2026-12-18T06:00:00.000Z",
+    "2026-12-25T06:00:00.000Z",
+    "2026-12-07T10:06:52.495Z",
+  )
+  assert.equal(stale.stale, true)
+  assert.equal(stale.historyGeneratedAt, "2026-12-07T10:06:52.495Z")
+
+  const fresh = buildSiteChanges(
+    [],
+    "2026-12-18T06:00:00.000Z",
+    "2026-12-25T06:00:00.000Z",
+    "2026-12-25T05:00:00.000Z",
+  )
+  assert.equal(fresh.stale, undefined)
+  assert.equal(fresh.historyGeneratedAt, "2026-12-25T05:00:00.000Z")
+})
+
 /* ---------- summarizeSiteChanges: ilma LLM-võtmeta null ---------- */
 
 test("summarizeSiteChanges: ilma ANTHROPIC/DEEPSEEK võtmeta tagastab null", async () => {

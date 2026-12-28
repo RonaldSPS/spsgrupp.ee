@@ -8,15 +8,15 @@ export const pageMetadata: Record<string, { title: string; description: string }
     description: 'Koristusteenused kontoritele, kaubandus- ja tootmispindadele Tallinnas ja Harjumaal, alates 1,20 €/m² kuus. Tasuta ülevaatus - vastus 1 tööpäevaga. 300+ töötajat, ISO 9001.',
   },
   '/koristusteenus/kontori-koristus': {
-    title: 'Kontori koristus Tallinnas 2026 — alates 1,20 €/m², tasuta hindamine 24h | SPS Grupp',
+    title: 'Kontori koristus Tallinnas ja Harjumaal – alates 1,20 €/m²',
     description: 'Kontori koristus Tallinnas ja Harjumaal — regulaarne koristus igas suuruses büroodele. Hind alates 1,20 €/m² kuus. Tasuta hindamine 24 tunni jooksul, pakkumine 1 tööpäevaga. 50+ kontorit, ISO 9001.',
   },
   '/koristusteenus/hoolduskoristus': {
-    title: 'Hoolduskoristus Tallinnas 2026 — alates 1,20 €/m², tasuta hindamine 24h | SPS Grupp',
+    title: 'Hoolduskoristus Tallinnas ja Harjumaal – alates 1,20 €/m²',
     description: 'Hoolduskoristus kontoritele, kaubandus- ja tootmispindadele Tallinnas ja Harjumaal. Lepinguline koristus alates 1,20 €/m² kuus. Kindel meeskond, objektijuht, ISO 9001. Tasuta hindamine 24 tunni jooksul.',
   },
   '/puhastusteenused/suurpuhastus': {
-    title: 'Suurpuhastus Tallinnas 2026 — alates 1 €/m² | SPS Grupp',
+    title: 'Suurpuhastus Tallinnas ja Harjumaal – alates 1 €/m²',
     description: 'Suurpuhastus kontoritele, kaubandus- ja tootmispindadele Tallinnas ja Harjumaal alates 1 €/m². Põrandate masinpesu, katlakivi eemaldus, varjatud alad. Tasuta pakkumine 1 tööpäevaga.',
   },
   '/koristusteenus/kaubanduspindade-koristus': {
@@ -132,7 +132,7 @@ export const pageMetadata: Record<string, { title: string; description: string }
     description: 'Professionaalsed lammutustööd. Ohutu ja efektiivne lammutamine.',
   },
   '/ehitusprahi-aravedu': {
-    title: 'Ehitusprahi äravedu Tallinnas - kiire pakkumine | SPS Grupp',
+    title: 'Ehitusprahi äravedu Tallinnas ja Harjumaal – kiire pakkumine',
     description: 'Ehitusjäätmete ja ehitusprahi äravedu Tallinnas ja Harjumaal. Konteinerite tarne Sinu mahu ja ajakava järgi. Küsi tasuta pakkumist!',
   },
   '/kontakt': {

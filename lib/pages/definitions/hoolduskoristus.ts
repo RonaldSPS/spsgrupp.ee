@@ -28,7 +28,7 @@ export const et: OutdoorServicePageData = {
     { label: "Tootmishoonete koristus", href: "/koristusteenus/tootmishoonete-koristus" },
     { label: "Koristusteenused Tallinnas", href: "/koristusteenus" },
     { label: "Suurpuhastus", href: "/puhastusteenused/suurpuhastus" },
-    { label: "Mis on hoolduskoristus? Loe blogist", href: "/blog/mis-on-hoolduskoristus-ja-mida-see-ettevottele-tahendab" },
+    { label: "Blogi: regulaarse hoolduse põhitõed", href: "/blog/mis-on-hoolduskoristus-ja-mida-see-ettevottele-tahendab" },
   ],
   reasonsTitle: "Miks valida SPS Grupp hoolduskoristuse partneriks?",
   reasons: [
@@ -63,10 +63,12 @@ export const et: OutdoorServicePageData = {
     { q: "Kas koristus toimub tööajal või väljaspool?", a: "Tavaliselt koristame töövälisel ajal - varahommikul enne tööpäeva algust või õhtul pärast tööaega. Soovi korral korraldame ka päevase valvekoristuse." },
     { q: "Kas sama koristaja käib meil alati?", a: "Jah - igale objektile määratakse kindel meeskond, kes tunneb teie ruumide eripärasid. Haiguste ja puhkuste ajal on tagatud koolitatud asendaja." },
     { q: "Kuidas saab hoolduskoristusega alustada?", a: "Võtke ühendust - teeme tasuta objekti ülevaatuse, koostame koristusplaani ja hinnapakkumise. Tööde algusaeg lepitakse kokku pärast mahu ja meeskonna saadavuse hindamist." },
-    { q: "Milline on hoolduskoristuse miinimummaht?", a: "Üldist miinimummahtu me ei sea - teeme hoolduskoristuse lepinguid nii väiksemate kui suuremate äripindadega, sest ka väiksem objekt võib olla molemale poolele tasuv. Iga objekti puhul hindame tasuta ülevaatusel pindala, sageduse ja tööde mahu ning teeme selle põhjal personaalse pakkumise." },
+    { q: "Milline on hoolduskoristuse miinimummaht?", a: "Üldist miinimummahtu me ei sea - teeme hoolduskoristuse lepinguid nii väiksemate kui suuremate äripindadega, sest ka väiksem objekt võib olla mõlemale poolele tasuv. Iga objekti puhul hindame tasuta ülevaatusel pindala, sageduse ja tööde mahu ning teeme selle põhjal personaalse pakkumise." },
     { q: "Kui paindlikud on hoolduskoristuse lepingu tingimused?", a: "Leping tehakse kokkulepitud tähtajaks ja mahus. Tööde mahtu ja sagedust saab kokkuleppel kohandada, kui teie vajadused muutuvad - näiteks hooaja või kasutuskoormuse järgi. Täpsed tingimused lepime kirja enne koostöö algust." },
     { q: "Mis vahe on hoolduskoristusel ja äripindade koristusel?", a: "Tegemist on sisuliselt sama teenusega: äripindade koristus tähendab kontorite, kaubandus- ja tootmispindade korras hoidmist ja hoolduskoristus on selle lepinguline, regulaarne vorm. Kindel meeskond käib objektil kokkulepitud graafikus 1–7 korda nädalas ning tööde maht ja kvaliteedikriteeriumid on kirjas lepingus. Ühekordsetest puhastustöödest (nt suurpuhastus) eristab hoolduskoristust pidev korduvus ja kvaliteedikontroll." },
     { q: "Kui palju maksab hoolduskoristus Tallinnas ja Harjumaal?", a: "Orienteeruv hind on alates 1,20 €/m² kuus. Täpne kuutasu sõltub pindalast, koristuse sagedusest ja tööde mahust - mida suurem pind ja sagedasem koristus, seda soodsam on m² hind. Teeme tasuta objekti ülevaatuse ja personaalse hinnapakkumise ühe tööpäeva jooksul." },
+    { q: "Kui palju maksab hoolduskoristus näiteks 500 m² kontorile?", a: "Orienteeruvalt 600 € kuus (alates 1,20 €/m² kuus). 200 m² kontor algab umbes 240 €/kuus ja 1000 m² kontor umbes 1200 €/kuus. Lõplik hind sõltub pindalast, koristuse sagedusest ja tööde mahust - täpse pakkumise teeme tasuta objekti ülevaatuse järel." },
+    { q: "Kas hoolduskoristus hõlmab ka välikoristust?", a: "Hoolduskoristus on siseruumide (kontorid, kaubandus- ja tootmispinnad) lepinguline koristus. Territooriumi-, parkla- ja hooviala koristus tellitakse eraldi välikoristuse teenusena." },
   ],
 }
 
@@ -133,6 +135,8 @@ export const en: OutdoorServicePageData = {
     { q: "How flexible are the contract terms for regular cleaning?", a: "The contract is concluded for an agreed term and scope. The scope and frequency can be adjusted by agreement as your needs change - for example with the season or usage load. We fix the exact terms in writing before the cooperation starts." },
     { q: "What is the difference between regular cleaning and cleaning of business premises?", a: "They are essentially the same service: cleaning of business premises means keeping offices, retail and production spaces clean, and regular cleaning is the contracted, recurring form of it. A dedicated team visits your site on an agreed schedule 1–7 times a week, with the scope and quality criteria fixed in the contract. Unlike one-off jobs (such as deep cleaning), regular cleaning is defined by continuous recurrence and quality control." },
     { q: "How much does regular cleaning cost in Tallinn and Harjumaa?", a: "The guide price starts from €1.20/m² per month. The exact monthly fee depends on the area, cleaning frequency and scope of work - the larger the area and the more frequent the cleaning, the lower the m² price. We provide a free site assessment and a tailored quote within one working day." },
+    { q: "How much does regular cleaning cost for a 500 m² office?", a: "Approximately €600 per month (from €1.20/m² per month). A 200 m² office starts from about €240/month and a 1000 m² office from about €1200/month. The final price depends on the area, cleaning frequency and scope of work - we prepare an exact quote after a free site assessment." },
+    { q: "Does regular cleaning include outdoor cleaning?", a: "Regular cleaning covers indoor business premises (offices, retail and production spaces). Territory, car park and yard cleaning is ordered separately as an outdoor cleaning service." },
   ],
 }
 
@@ -199,6 +203,8 @@ export const ru: OutdoorServicePageData = {
     { q: "Насколько гибкие условия договора на регулярную уборку?", a: "Договор заключается на согласованный срок и объём. Объём и частоту работ можно по согласованию корректировать при изменении ваших потребностей - например, в зависимости от сезона или загрузки объекта. Точные условия фиксируем письменно до начала сотрудничества." },
     { q: "Чем отличается регулярная уборка от уборки коммерческих помещений?", a: "По сути это одна и та же услуга: уборка коммерческих помещений - это поддержание чистоты в офисах, торговых и производственных площадях, а регулярная уборка - её договорная, постоянная форма. Закреплённая команда работает на объекте по согласованному графику 1–7 раз в неделю, объём работ и критерии качества зафиксированы в договоре. В отличие от разовых работ (например, генеральной уборки), регулярная уборка отличается постоянной повторяемостью и контролем качества." },
     { q: "Сколько стоит регулярная уборка в Таллинне и Харьюмаа?", a: "Ориентировочная цена - от 1,20 €/м² в месяц. Точная месячная стоимость зависит от площади, частоты уборки и объёма работ - чем больше площадь и чаще уборка, тем выгоднее цена за м². Проводим бесплатную оценку объекта и готовим персональное предложение в течение одного рабочего дня." },
+    { q: "Сколько стоит регулярная уборка офиса 500 м²?", a: "Ориентировочно 600 € в месяц (от 1,20 €/м² в месяц). Офис 200 м² — от 240 €/месяц, офис 1000 м² — от 1200 €/месяц. Итоговая цена зависит от площади, частоты уборки и объёма работ — точное предложение готовим после бесплатного осмотра объекта." },
+    { q: "Входит ли в регулярную уборку уборка территории?", a: "Регулярная уборка охватывает внутренние коммерческие помещения (офисы, торговые и производственные площади). Уборка территории, парковок и дворов заказывается отдельно как услуга по уборке территории." },
   ],
 }
 

@@ -79,11 +79,12 @@ export function KontaktPageView({ locale }: { locale: Locale }) {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
       opens: "09:00",
-      closes: "17:00",
+      closes: "18:00",
     },
     areaServed: ["Tallinn", "Harjumaa"],
     sameAs: [
       "https://www.facebook.com/Puhastusteenused",
+      "https://www.instagram.com/spsgrupp.ee/",
       "https://www.linkedin.com/company/sps-grupp-o%C3%BC",
       "https://www.wikidata.org/wiki/Q142123264",
     ],

@@ -59,7 +59,7 @@ const FACTS: Record<Locale, Facts> = {
     certsHeading: "Sertifikaadid",
     servicesHeading: "Teenused",
     intro:
-      "SPS Grupp OÜ (asutatud 2006) on professionaalne koristus- ja remonditeenuste ettevõte: 300+ töötajat, 200+ klienti, üle 1 000 000 m² hoolduses. Teenindame ärikliente Tallinnas ja Harjumaal. ISO 9001 ja ISO 14001 sertifitseeritud.",
+      "SPS Grupp OÜ (asutatud 2006) on professionaalne koristus- ja remonditeenuste ettevõte Tallinnas ja Harjumaal: regulaarne hoolduskoristus, kontori koristus, kaubandus- ja tootmishoonete koristus, suurpuhastus ning muud puhastus- ja remonditeenused äriklientidele. 300+ töötajat, 200+ klienti, üle 1 000 000 m² hoolduses. ISO 9001 ja ISO 14001 sertifitseeritud.",
     quoteCta: "Küsi tasuta hinnapakkumist kontaktivormi kaudu või telefonil - vastame ühe tööpäevaga.",
     contactHeading: "Kontakt",
     phone: "+372 662 3328",
@@ -92,7 +92,7 @@ const FACTS: Record<Locale, Facts> = {
     certsHeading: "Certifications",
     servicesHeading: "Services",
     intro:
-      "SPS Grupp OÜ (founded 2006) is a professional cleaning and renovation services company: 300+ employees, 200+ clients, over 1,000,000 m² under maintenance. We serve business clients in Tallinn and Harju County, Estonia. ISO 9001 and ISO 14001 certified.",
+      "SPS Grupp OÜ (founded 2006) is a professional cleaning and renovation services company in Tallinn and Harju County, Estonia: regular cleaning (hoolduskoristus), office cleaning, retail and industrial facility cleaning, deep cleaning and other specialist cleaning and repair services for business clients. 300+ employees, 200+ clients, over 1,000,000 m² under maintenance. ISO 9001 and ISO 14001 certified.",
     quoteCta: "Request a free quote via the contact form or by phone - we respond within one business day.",
     contactHeading: "Contact",
     phone: "+372 662 3328",
@@ -125,7 +125,7 @@ const FACTS: Record<Locale, Facts> = {
     certsHeading: "Сертификаты",
     servicesHeading: "Услуги",
     intro:
-      "SPS Grupp OÜ (основана в 2006 году) - компания профессиональных клининговых и ремонтных услуг: 300+ сотрудников, 200+ клиентов, более 1 000 000 м² на обслуживании. Работаем с бизнес-клиентами в Таллинне и Харьюмаа, Эстония. Сертифицированы по ISO 9001 и ISO 14001.",
+      "SPS Grupp OÜ (основана в 2006 году) - компания профессиональных клининговых и ремонтных услуг в Таллинне и Харьюмаа, Эстония: регулярная уборка, уборка офисов, торговых и производственных помещений, генеральная уборка и другие клининговые и ремонтные услуги для бизнеса. 300+ сотрудников, 200+ клиентов, более 1 000 000 м² на обслуживании. Сертифицированы по ISO 9001 и ISO 14001.",
     quoteCta: "Запросите бесплатное ценовое предложение через контактную форму или по телефону - отвечаем в течение одного рабочего дня.",
     contactHeading: "Контакты",
     phone: "+372 662 3328",
@@ -147,6 +147,39 @@ const FACTS: Record<Locale, Facts> = {
 }
 
 const PRICE_PREFIX: Record<Locale, string> = { et: "alates", en: "from", ru: "от" }
+
+/* Korduma kippuvad küsimused (28.12.2026): AI-otsingud vastavad kasutaja
+ * küsimustele KKV-paari tasemel („Kui palju maksab hoolduskoristus?", „Mis
+ * vahe on hoolduskoristusel ja suurpuhastusel?"). Lisame fookussivade
+ * teenuselehtede FAQ-d otse llms.txt-i, et AI-l oleks eestikeelsed,
+ * struktureeritud vastused koos allika-URL-iga. Sisu tuleb ühest kohast
+ * (lib/pages/definitions/*). */
+const FAQ_HEADING: Record<Locale, string> = {
+  et: "Korduma kippuvad küsimused",
+  en: "Frequently asked questions",
+  ru: "Часто задаваемые вопросы",
+}
+const LLMS_FAQ_PAGES = [
+  "/koristusteenus/hoolduskoristus",
+  "/puhastusteenused/suurpuhastus",
+  "/puhastusteenused",
+  "/koristusteenus/valikoristus/akende-pesu",
+  "/koristusteenus/valikoristus/lumekoristus",
+  "/ehitusprahi-aravedu",
+]
+
+function faqLines(locale: Locale): string[] {
+  const lines: string[] = []
+  for (const etPath of LLMS_FAQ_PAGES) {
+    const defs = serviceDetailByEtPath[etPath]
+    const data = defs?.[locale]?.data
+    if (!data?.faq?.length) continue
+    lines.push(`### ${defs[locale].seo.serviceName} (${canonicalUrl(localizePath(etPath, locale))})`)
+    for (const f of data.faq) lines.push(`- **${f.q}** ${f.a}`)
+    lines.push("")
+  }
+  return lines
+}
 
 function sectionKey(etPath: string): string {
   if (etPath.startsWith("/koristusteenus/valikoristus")) return "valikoristus"
@@ -271,6 +304,13 @@ function buildFile(locale: Locale): string {
       lines.push(`- ${seo.serviceName} - ${seo.serviceDescription}${pricePart} - ${url}`)
     }
     lines.push("")
+  }
+
+  const faq = faqLines(locale)
+  if (faq.length > 0) {
+    lines.push(`## ${FAQ_HEADING[locale]}`)
+    lines.push("")
+    lines.push(...faq)
   }
 
   const caseStudyLines = activeCaseStudyLines()

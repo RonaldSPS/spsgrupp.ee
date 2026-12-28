@@ -145,6 +145,19 @@ export interface KeywordFamilyStat {
   carrierMatchesTarget?: boolean | null
 }
 
+/**
+ * Ühe päeva GSC koond jooksva perioodi kohta (lisatud 28.12.2026).
+ * Kasutatakse näitamiste anomaaliate (ühe päeva hüpe) tuvastamiseks:
+ * 23.12.2026 oli 1164 näitamist vs mediaan ~400 ja ainult 2 klikki, mis
+ * moonutas kogu nädala CTR-i ja positsiooni järeldusi.
+ */
+export interface GscDaily {
+  date: string
+  clicks: number
+  impressions: number
+  position: number
+}
+
 export interface GscQueryBreakdown {
   /** Returned query rows matching SPS's brand convention. */
   brand: { clicks: number; impressions: number }
@@ -159,6 +172,8 @@ export interface GscData {
   previous: GscTotals
   /** Full-query-set attribution before topQueries truncation; absent on old snapshots. */
   queryBreakdown?: { current: GscQueryBreakdown; previous: GscQueryBreakdown }
+  /** Jooksva perioodi päevased näitamised/klikid (anomaaliate tuvastus). Puudub vanadel snapshotidel. */
+  daily?: GscDaily[]
   /** Current period queries by impressions (up to ~100 kept in the snapshot). */
   topQueries: GscQuery[]
   /** Previous period queries, kept whole for position-movement matching. */
@@ -267,6 +282,14 @@ export interface FormsPeriod {
   tests?: number
   /** Tööotsingud (kontaktivorm), mis jäeti arvestusest välja (forms.ts isJobSeeker, kliendi palve 02.10.2026). */
   jobSeekers?: number
+  /**
+   * Kontaktpäringud, mille sõnumis on ainult kontaktandmed / palve helistada või
+   * kirjutada (nt MAX/WhatsApp + number) ilma teenuse- või objekti kirjelduseta
+   * (forms.ts isContactOnly, lisatud 28.12.2026). Nad JÄÄVAD `contact` arvu sisse
+   * (päris kontaktid), aga on eraldi välja toodud, et konversioonipilt ei paisutaks.
+   * Valikuline — vanadel snapshotidel puudub.
+   */
+  contactOnly?: number
 }
 
 /**
@@ -301,6 +324,12 @@ export interface LeadRow {
   pageUrl: string
   /** Sõnumi lühikokkuvõte (üks rida, kuni ~160 märki). */
   summary: string
+  /**
+   * Sõnumis on ainult kontaktandmed / palve ühendust võtta ilma teenuse
+   * kirjelduseta (forms.ts isContactOnly). Lisatud 28.12.2026; vanadel
+   * snapshotidel puudub.
+   */
+  contactOnly?: boolean
 }
 
 export interface FormsData {
@@ -350,6 +379,16 @@ export interface SiteChanges {
   commitHashes?: string[]
   /** LLM-i kliendikeelne kokkuvõte; puudub, kui LLM seadistamata või ebaõnnestus. */
   summary?: string
+  /**
+   * data/git-history.json genereerimisaeg (ISO). Näitab, kui värske on
+   * muudatuste andmeallikas. Valikuline — vanadel snapshotidel puudub.
+   */
+  historyGeneratedAt?: string
+  /**
+   * true = git-ajalugu on genereeritud enne raporti akent, seega 0 muudatust
+   * ei tõesta, et muudatusi ei tehtud (lisatud 28.12.2026).
+   */
+  stale?: boolean
 }
 
 /**

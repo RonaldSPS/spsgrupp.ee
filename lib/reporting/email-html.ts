@@ -5,7 +5,7 @@
  */
 
 import type { AdsConversionBreakdown, AdsData, AiVisibilityData, FormsData, FormsPeriod, GeoGridData, GscQueryBreakdown, Insight, LeadRow, OfflineConversionUploadStatus, PageViewsData, SiteChanges, StoredReport } from "./types"
-import { AI_PROMPT_BY_ID, classifyAiSourceDomain, type AiSourceClass } from "./ai-visibility"
+import { AI_PROMPT_BY_ID, ALL_AI_PROVIDER_IDS, classifyAiSourceDomain, summarizeProviderLocales, type AiSourceClass } from "./ai-visibility"
 import { getGbpWeekTasks, loadGbpCalendar, type GbpCalendar, type GbpWeekTasks } from "./gbp-calendar"
 
 export interface AdsConvSplit {
@@ -232,10 +232,14 @@ function changesSection(changes: SiteChanges): { html: string; text: string[] } 
   const heading = `Lehekülje arendus (alates ${since})`
   if (changes.commits === 0) {
     const note = "Ülevaatusperioodil leheküljel muudatusi ei tehtud."
+    const staleDate = changes.historyGeneratedAt?.slice(0, 10).split("-").reverse().join(".")
+    const staleNote = changes.stale
+      ? ` Hoiatus: muudatuste andmeallikas on perioodi algusest vanem${staleDate ? ` (viimati genereeritud ${staleDate})` : ""} — 0 muudatust ei tõesta, et muudatusi siiski ei tehtud.`
+      : ""
     return {
       html: `<h2 style="font-size:18px;color:#17345a;margin:24px 0 4px">${escapeHtml(heading)}</h2>` +
-        `<p style="font-size:15px;color:#2d3748;margin:4px 0 8px">${escapeHtml(note)}</p>`,
-      text: [heading.toUpperCase(), note, ""],
+        `<p style="font-size:15px;color:#2d3748;margin:4px 0 8px">${escapeHtml(note + staleNote)}</p>`,
+      text: [heading.toUpperCase(), note + staleNote, ""],
     }
   }
   if (changes.summary) {
@@ -334,6 +338,13 @@ function leadsSection(leads: LeadRow[], ads: AdsData | null, current?: FormsPeri
   const headline = `Nädala päringud: ${yes + likely > 0 ? `${yes + likely} soovis regulaarset hooldust — siseruumides ${indoor}, välikoristust ${outdoor} (${yes} selget${likely > 0 ? ` + ${likely} tõenäolist` : ""})` : "hoolduskoristuse päringuid ei olnud"}`
   const costLine = maintenanceCostLine(leads, ads)
   const excluded = excludedLine(current)
+  /* 28.12.2026: osa kontaktivormi kirju on ainult kontaktandmed (nt WhatsAppi
+   * number) ilma teenuse kirjelduseta. Nad jäävad "Nädala päringute" sisse,
+   * aga on eraldi märgitud, et neid ei loetaks hinnapäringutena. */
+  const contactOnly = current?.contactOnly ?? 0
+  const contactOnlyNote = contactOnly > 0
+    ? `Kontaktpäringutest ${contactOnly} on ainult kontaktandmete jätmised (ilma teenuse kirjelduseta) — ei ole hinnapäringud.`
+    : null
   /* Kliendi palve 09.10.2026: päringud on arvestatud kuni raporti koostamiseni
    * (mitte Google'i ~2-päevase viivitusega perioodi lõpuni) — aken nähtavalt. */
   const windowNote = window
@@ -363,6 +374,9 @@ function leadsSection(leads: LeadRow[], ads: AdsData | null, current?: FormsPeri
       ? `<p style="font-size:15px;color:#17345a;margin:4px 0 8px;background:#f0f7ff;border:1px solid #d7e7fa;border-radius:8px;padding:8px 12px">${escapeHtml(costLine)}</p>`
       : "") +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5eaf0;border-radius:12px;overflow:hidden">${rows}</table>` +
+    (contactOnlyNote
+      ? `<p style="font-size:15px;color:#5a6474;margin:6px 0 0">${escapeHtml(contactOnlyNote)}</p>`
+      : "") +
     (excluded
       ? `<p style="font-size:13px;color:#5a6474;margin:6px 0 0">${escapeHtml(excluded)}</p>`
       : "") +
@@ -373,6 +387,7 @@ function leadsSection(leads: LeadRow[], ads: AdsData | null, current?: FormsPeri
     "NÄDALA PÄRINGUD",
     headline,
     ...(costLine ? [costLine] : []),
+    ...(contactOnlyNote ? [contactOnlyNote] : []),
     ...(excluded ? [excluded] : []),
     ...(windowNote ? [windowNote] : []),
     ...leads.map((l) => {
@@ -516,9 +531,23 @@ function aiVisibilitySection(ai: AiVisibilityData): { html: string; text: string
     `</ul></div>`
 
   const topComp = ai.topCompetitors.slice(0, 8).map(([n, c]) => `${escapeHtml(n)} (${c})`).join(", ")
+
+  /* Keeleline jaotus (ET/EN/RU) ja mõõtmata teenused (28.12.2026):
+   * peamine leid on tihti see, et ühes keeles SPS-i üldse ei mainita. */
+  const localeSummary = ai.providers
+    .map((p) =>
+      `${p.provider}: ${summarizeProviderLocales(p).map((b) => `${b.locale.toUpperCase()} ${b.mentioned}/${b.asked}`).join(", ")}`,
+    )
+    .join(" · ")
+  const skippedProviders = ALL_AI_PROVIDER_IDS.filter((id) => !ai.providers.some((p) => p.provider === id))
+  const skippedLine = skippedProviders.length > 0
+    ? ` Mõõtmata (API võti puudub): ${skippedProviders.join(", ")}.`
+    : ""
+
   const html =
     `<h2 style="font-size:18px;color:#17345a;margin:24px 0 4px">AI-nähtavus — kas AI-otsingud SPS-i soovitavad?</h2>` +
     `<p style="font-size:13px;color:#5a6474;margin:0 0 8px">Iga nädal esitatakse ${ai.providers.reduce((s, p) => s + p.asked + p.failed, 0)} fikseeritud päringut (ET/EN/RU) AI-otsingutele. „Mainitud" = mitmel päringul SPS Gruppi soovitati.</p>` +
+    `<p style="font-size:15px;color:#17345a;margin:0 0 8px"><strong>Keeleline jaotus:</strong> ${escapeHtml(localeSummary)}.${escapeHtml(skippedLine)}</p>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5eaf0;border-radius:12px;overflow:hidden">` +
     `<tr><td style="padding:7px 10px;font-size:12px;color:#5a6474">Teenus</td><td style="padding:7px 10px;font-size:12px;color:#5a6474;text-align:right">SPS mainitud</td></tr>` +
     providerRows +
@@ -529,6 +558,7 @@ function aiVisibilitySection(ai: AiVisibilityData): { html: string; text: string
 
   const text: string[] = [
     "AI-NÄHTAVUS (kas AI-otsingud SPS-i soovitavad):",
+    `- Keeleline jaotus: ${localeSummary}.${skippedLine}`,
     ...ai.providers.map((p) => `- ${p.provider}: SPS mainitud ${p.mentioned}/${p.asked} päringus${p.deltaMentioned !== undefined ? ` (${p.deltaMentioned > 0 ? "+" : ""}${p.deltaMentioned} vs eelm.)` : ""}`),
     "- Päringu kaupa:",
     ...ai.providers.flatMap((p) =>

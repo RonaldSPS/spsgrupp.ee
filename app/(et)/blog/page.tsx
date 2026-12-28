@@ -45,8 +45,14 @@ export default async function BlogArchive() {
       <main id="main-content" tabIndex={-1} className="pt-[130px] pb-[80px]">
         <div className="max-w-[1200px] mx-auto px-[25px]">
           <h1 className="text-[42px] font-bold text-[#17345a] mb-2">Blogi</h1>
-          <p className="text-[18px] text-[#2f353f] mb-10 max-w-[700px]">
+          <p className="text-[18px] text-[#2f353f] mb-4 max-w-[700px]">
             Artiklid ja uudised koristusteenuste, kontoripuhastuse ja välikoristuse kohta.
+          </p>
+          <p className="text-[15px] text-[#2f353f] mb-10 max-w-[700px]">
+            Otsid kohe teenust? Vaata{" "}
+            <Link href="/koristusteenus/hoolduskoristus/" className="text-[#0078b5] underline">hoolduskoristust</Link>,{" "}
+            <Link href="/koristusteenus/kontori-koristus/" className="text-[#0078b5] underline">kontori koristust</Link>{" "}
+            või <Link href="/puhastusteenused/" className="text-[#0078b5] underline">kõiki puhastusteenuseid</Link>.
           </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {blogPosts.map((post) => (

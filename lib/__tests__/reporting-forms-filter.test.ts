@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { classifyMaintenance, classifyServiceKind, isJobSeeker, isTestSubmission } from "../reporting/forms"
+import { classifyMaintenance, classifyServiceKind, isContactOnly, isJobSeeker, isTestSubmission } from "../reporting/forms"
 import type { FormSubmission } from "../form-submissions"
 
 function makeSubmission(over: Partial<FormSubmission>): FormSubmission {
@@ -170,4 +170,41 @@ test("classifyServiceKind: lumekoristus/libedusetõrje on välikoristus", () => 
 
 test("classifyServiceKind: kumbki signaal puudub -> null (aggregaadis indoor)", () => {
   assert.equal(classifyServiceKind("Palun hinnapakkumist."), null)
+})
+
+/* ---------- isContactOnly (28.12.2026: ainult kontaktandmetega päringud) ---------- */
+
+test("isContactOnly: ainult WhatsAppi/MAX-i kontaktandmed ilma teenuse kirjelduseta", () => {
+  assert.equal(
+    isContactOnly(makeSubmission({ message: "If you can＇t reach me by phone, message me on MAX or WhatsApp +79156095894" })),
+    true,
+  )
+  assert.equal(
+    isContactOnly(makeSubmission({ message: "Hello, if I don＇t answer your call please message me on MAX or WhatsApp +79009695737" })),
+    true,
+  )
+})
+
+test("isContactOnly: teenuse kirjeldusega päring ei ole contactOnly", () => {
+  assert.equal(
+    isContactOnly(makeSubmission({ message: "Soovime kontorile regulaarset koristust, helistage +37255555555" })),
+    false,
+  )
+  assert.equal(
+    isContactOnly(makeSubmission({ message: "Tere, soovin akende pesu. Kontakt: info@example.com" })),
+    false,
+  )
+})
+
+test("isContactOnly: suitsuhaisu päring ei ole contactOnly", () => {
+  assert.equal(
+    isContactOnly(makeSubmission({
+      message: "Ahju küttes jäi siiber kinni ja terve ahjuga ühendatud ala suitsuhaisuga koos, mitu päeva tuulutatud ja osonaatoriga proovitud aga suitsuhais on endiselt olemas",
+    })),
+    false,
+  )
+})
+
+test("isContactOnly: career-vormi rida ei ole contactOnly", () => {
+  assert.equal(isContactOnly(makeSubmission({ form: "career", message: "WhatsApp +37255555555" })), false)
 })

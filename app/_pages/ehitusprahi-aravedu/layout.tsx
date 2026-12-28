@@ -3,7 +3,7 @@ import { generatePageMetadata } from "@/lib/metadata-helper";
 export const metadata = generatePageMetadata({
   path: "/ehitusprahi-aravedu",
   locale: "et",
-  title: "Ehitusprahi äravedu Tallinnas - kiire pakkumine | SPS Grupp",
+  title: "Ehitusprahi äravedu Tallinnas ja Harjumaal – kiire pakkumine",
   description:
     "Ehitusjäätmete ja ehitusprahi äravedu Tallinnas ja Harjumaal. Konteinerite tarne Sinu mahu ja ajakava järgi. Küsi tasuta pakkumist!",
   imagePath: "/ehitusprahi-aravedu-1.jpg",

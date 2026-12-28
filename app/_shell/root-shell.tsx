@@ -56,11 +56,43 @@ const ORGANIZATION_SCHEMA = {
   award: ["ISO 9001", "ISO 14001"],
   knowsAbout: [
     "Hoolduskoristus",
-    "Kontorikoristus",
+    "Kontori koristus",
+    "Kaubanduspindade koristus",
+    "Tootmishoonete koristus",
+    "Suurpuhastus",
+    "Akende pesu",
+    "Ehitusjärgne koristus",
     "Puhastusteenused",
     "Välikoristus",
     "Remonditeenused",
   ],
+  /* Masinloetav teenusekataloog (28.12.2026): GSC-s ja AI-vastustes esinevad
+   * täpsed teenusenimetused koos kanooniliste URL-idega, et Google ja AI
+   * mudelid seostaksid SPS Gruppi konkreetsete teenustega (mitte ainult
+   * üldise „koristusfirma" terminiga). */
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Koristus- ja puhastusteenused Tallinnas ja Harjumaal",
+    itemListElement: [
+      { name: "Hoolduskoristus", path: "/koristusteenus/hoolduskoristus" },
+      { name: "Kontori koristus", path: "/koristusteenus/kontori-koristus" },
+      { name: "Kaubanduspindade koristus", path: "/koristusteenus/kaubanduspindade-koristus" },
+      { name: "Tootmishoonete koristus", path: "/koristusteenus/tootmishoonete-koristus" },
+      { name: "Suurpuhastus", path: "/puhastusteenused/suurpuhastus" },
+      { name: "Akende pesu", path: "/koristusteenus/valikoristus/akende-pesu" },
+      { name: "Ehitusjärgne koristus", path: "/puhastusteenused/ehitusjargne-koristus" },
+      { name: "Suitsu- ja tulekahjustuste puhastamine", path: "/puhastusteenused/suitsu-ja-tulekahjustuste-puhastamine" },
+      { name: "Ehitusprahi äravedu", path: "/ehitusprahi-aravedu" },
+    ].map((s) => ({
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: s.name,
+        url: canonicalUrl(s.path),
+        provider: { "@id": `${canonicalUrl("/")}#organization` },
+      },
+    })),
+  },
   address: {
     "@type": "PostalAddress",
     streetAddress: "Mustamäe tee 46",
@@ -85,6 +117,7 @@ const ORGANIZATION_SCHEMA = {
   foundingDate: "2006",
   sameAs: [
     "https://www.facebook.com/Puhastusteenused",
+    "https://www.instagram.com/spsgrupp.ee/",
     "https://www.linkedin.com/company/sps-grupp-o%C3%BC",
     "https://www.wikidata.org/wiki/Q142123264",
   ],
@@ -97,7 +130,7 @@ const ORGANIZATION_SCHEMA = {
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
     opens: "09:00",
-    closes: "17:00",
+    closes: "18:00",
   },
 }
 

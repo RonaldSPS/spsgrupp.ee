@@ -9,7 +9,7 @@
 
 import { getGoogleAccessToken, postJson, type ReportPeriod } from "./google-auth"
 import { computeFamilyStats, findNewQueries, isBrandQuery } from "./keyword-families"
-import type { GscData, GscPage, GscQuery, GscQueryBreakdown, GscQueryPage, GscTotals } from "./types"
+import type { GscDaily, GscData, GscPage, GscQuery, GscQueryBreakdown, GscQueryPage, GscTotals } from "./types"
 
 const SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly"]
 /** Full query set (the manual pipeline pulled 5000/period too). */
@@ -49,6 +49,15 @@ function toQueryPage(row: GscRow): GscQueryPage {
   return {
     query: row.keys?.[0] ?? "?",
     page: row.keys?.[1] ?? "?",
+    clicks: row.clicks,
+    impressions: row.impressions,
+    position: row.position,
+  }
+}
+
+function toDaily(row: GscRow): GscDaily {
+  return {
+    date: row.keys?.[0] ?? "",
     clicks: row.clicks,
     impressions: row.impressions,
     position: row.position,
@@ -95,7 +104,7 @@ export async function pullGsc(period: ReportPeriod): Promise<GscData> {
     }
   }
 
-  const [totalsCur, totalsPrev, queriesCur, queriesPrev, pagesCur, queryPageCur, queryPagePrev] = await Promise.all([
+  const [totalsCur, totalsPrev, queriesCur, queriesPrev, pagesCur, queryPageCur, queryPagePrev, dailyCur] = await Promise.all([
     query({ startDate: period.start, endDate: period.end, dimensions: [] }),
     query({ startDate: period.prevStart, endDate: period.prevEnd, dimensions: [] }),
     query({ startDate: period.start, endDate: period.end, dimensions: ["query"], rowLimit: QUERY_ROW_LIMIT }),
@@ -103,6 +112,7 @@ export async function pullGsc(period: ReportPeriod): Promise<GscData> {
     query({ startDate: period.start, endDate: period.end, dimensions: ["page"], rowLimit: 25 }),
     query({ startDate: period.start, endDate: period.end, dimensions: ["query", "page"], rowLimit: QUERY_PAGE_ROW_LIMIT }),
     query({ startDate: period.prevStart, endDate: period.prevEnd, dimensions: ["query", "page"], rowLimit: QUERY_PAGE_ROW_LIMIT }),
+    query({ startDate: period.start, endDate: period.end, dimensions: ["date"], rowLimit: 100 }),
   ])
 
   const curQueries = (queriesCur.rows ?? []).map(toQuery)
@@ -110,6 +120,7 @@ export async function pullGsc(period: ReportPeriod): Promise<GscData> {
   const byImpressions = [...curQueries].sort((a, b) => b.impressions - a.impressions)
   const qpCur = (queryPageCur.rows ?? []).map(toQueryPage)
   const qpPrev = (queryPagePrev.rows ?? []).map(toQueryPage)
+  const daily = (dailyCur.rows ?? []).map(toDaily).sort((a, b) => a.date.localeCompare(b.date))
 
   const topPages: GscPage[] = (pagesCur.rows ?? []).map((r) => ({
     page: r.keys?.[0] ?? "?",
@@ -129,6 +140,7 @@ export async function pullGsc(period: ReportPeriod): Promise<GscData> {
       current: computeGscQueryBreakdown(current, curQueries),
       previous: computeGscQueryBreakdown(previous, prevQueries),
     },
+    daily,
     topQueries: byImpressions.slice(0, SNAPSHOT_QUERY_LIMIT),
     prevQueries,
     topPages,

@@ -36,6 +36,34 @@ function family(over: Partial<KeywordFamilyStat>): KeywordFamilyStat {
   }
 }
 
+/* 28.12.2026: 23.12 oli 1164 näitamist vs päevane mediaan ~470 ja ainult 2 klikki.
+ * Ühe päeva anomaalia ei tohi tunduda nädala trendina. */
+const SPIKE_DAILY = [
+  { date: "2026-12-17", clicks: 8, impressions: 391, position: 14.2 },
+  { date: "2026-12-18", clicks: 6, impressions: 680, position: 14.5 },
+  { date: "2026-12-19", clicks: 6, impressions: 349, position: 15.4 },
+  { date: "2026-12-20", clicks: 4, impressions: 472, position: 16.5 },
+  { date: "2026-12-21", clicks: 9, impressions: 553, position: 12.9 },
+  { date: "2026-12-22", clicks: 7, impressions: 413, position: 12.9 },
+  { date: "2026-12-23", clicks: 2, impressions: 1164, position: 8.7 },
+]
+
+test("seo insights: ühe päeva näitamiste hüpe on eraldi hoiatatud", () => {
+  const insights = buildInsights(makeSnapshot(makeGsc({ daily: SPIKE_DAILY })))
+  const spike = insights.find((i) => i.title.includes("Näitamiste hüpe"))
+  assert.ok(spike, "anomaalse päeva hoiatus peab olema")
+  assert.ok(spike!.title.includes("23.12"))
+  assert.ok(spike!.title.includes("1164 näitamist"))
+  assert.ok(spike!.title.includes("2 klikki"))
+  assert.ok(spike!.detail.includes("2858 näitamist ja 40 klikki"))
+})
+
+test("seo insights: ühtlane nädal ei anna näitamiste hüppe hoiatust", () => {
+  const normal = SPIKE_DAILY.map((d) => (d.date === "2026-12-23" ? { ...d, impressions: 480, clicks: 5 } : d))
+  const insights = buildInsights(makeSnapshot(makeGsc({ daily: normal })))
+  assert.equal(insights.some((i) => i.title.includes("Näitamiste hüpe")), false)
+})
+
 test("seo insights: klikkide langus kuvab eelmise → jooksva päevamahu ja neutraalse järgmise sammu", () => {
   const insights = buildInsights(makeSnapshot(makeGsc({
     current: { clicks: 69, impressions: 5000, ctr: 0.0138, position: 12, days: 10 },

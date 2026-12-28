@@ -141,7 +141,12 @@ const GROUP_ORDER: SiteChangeGroupKey[] = ["blog", "content", "seo", "technical"
 const MAX_ITEMS_PER_GROUP = 8
 
 /** Puhas funktsioon akna commitidest salvestatava SiteChanges-struktuurini (testitav). */
-export function buildSiteChanges(commits: GitHistoryCommit[], since: string, until: string): SiteChanges {
+export function buildSiteChanges(
+  commits: GitHistoryCommit[],
+  since: string,
+  until: string,
+  historyGeneratedAt?: string,
+): SiteChanges {
   const newBlogPosts: string[] = []
   const byKey = new Map<SiteChangeGroupKey, { count: number; items: string[] }>()
   for (const commit of commits) {
@@ -157,7 +162,7 @@ export function buildSiteChanges(commits: GitHistoryCommit[], since: string, unt
       if (!newBlogPosts.includes(title)) newBlogPosts.push(title)
     }
   }
-  return {
+  const out: SiteChanges = {
     since,
     until,
     commits: commits.length,
@@ -165,6 +170,15 @@ export function buildSiteChanges(commits: GitHistoryCommit[], since: string, unt
     groups: GROUP_ORDER.filter((key) => byKey.has(key)).map((key) => ({ key, count: byKey.get(key)!.count, items: byKey.get(key)!.items })),
     commitHashes: commits.map((c) => c.hash),
   }
+  /* 28.12.2026: „0 muudatust" võib tähendada ka seda, et git-history.json on
+   * aegunud (koostatakse build'i ajal, lokaalne koopia ei pruugi olla värske).
+   * Kui ajaloo genereerimisaeg on raporti akna algusest vanem, ei saa selle
+   * põhjal väita, et muudatusi ei tehtud — märgi see raportis selgelt. */
+  if (historyGeneratedAt) {
+    out.historyGeneratedAt = historyGeneratedAt
+    if (historyGeneratedAt < since) out.stale = true
+  }
+  return out
 }
 
 const CHANGES_SYSTEM_PROMPT = `Oled SPS Grupi (spsgrupp.ee) veebiagentuuri projektijuht. Saad JSON-is struktureeritud nimekirja veebilehel äsja tehtud muudatustest (grupeerituna: blog = uued blogipostitused ja blogi täiendused, content = lehtede tekstid/sisu/pildid, seo = tehniline SEO nagu ümbersuunamised ja metaandmed, technical = muud tehnilised täiendused).
@@ -215,7 +229,7 @@ export async function collectSiteChanges(since: string, until: string, catchUp?:
   const history = await loadGitHistory()
   if (!history) return null
   const commits = selectWindowCommits(history.commits, since, until, catchUp)
-  const changes = buildSiteChanges(commits, since, until)
+  const changes = buildSiteChanges(commits, since, until, history.generatedAt)
   const summary = await summarizeSiteChanges(changes)
   if (summary) changes.summary = summary
   return changes

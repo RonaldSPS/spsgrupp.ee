@@ -70,12 +70,19 @@ export async function pullGa4(period: ReportPeriod): Promise<Ga4Data> {
     dimensions: [{ name: "pagePath" }],
     metrics: [{ name: "sessions" }],
     orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
-    limit: 15,
+    limit: 25,
   })
-  const topPages: Ga4Page[] = (pagesReport.rows ?? []).map((r) => ({
-    path: r.dimensionValues?.[0]?.value ?? "?",
-    sessions: num(r.metricValues?.[0]?.value),
-  }))
+  /* wp-json/oembed jne on skannerite ja embed-päringute müra, mitte päris
+   * lehed: need paisutasid sessioonide arvu ja kiskusid engagement-rate'i alla
+   * (11.12.2026: 38 sessiooni 136-st). Filtreerime enne 15-lõikamist. */
+  const isJunkPath = (p: string) => /\/wp-json\/|\/oembed\/|\/wp-admin\//i.test(p)
+  const topPages: Ga4Page[] = (pagesReport.rows ?? [])
+    .map((r) => ({
+      path: r.dimensionValues?.[0]?.value ?? "?",
+      sessions: num(r.metricValues?.[0]?.value),
+    }))
+    .filter((p) => !isJunkPath(p.path))
+    .slice(0, 15)
 
   const dailyReport = await run({
     dateRanges: [{ startDate: period.start, endDate: period.end }],

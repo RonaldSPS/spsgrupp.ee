@@ -369,7 +369,17 @@ export default function ReportDetailPage() {
             Automaatne kokkuvõte lehel tehtud muudatustest kahe raporti vahel ({s.changes.commits} muudatust).
           </p>
           {s.changes.commits === 0 ? (
-            <p className="text-[15px] text-[#2d3748]">Ülevaatusperioodil leheküljel muudatusi ei tehtud.</p>
+            <>
+              <p className="text-[15px] text-[#2d3748]">Ülevaatusperioodil leheküljel muudatusi ei tehtud.</p>
+              {s.changes.stale && (
+                <p className="text-[15px] text-[#92400e] mt-1">
+                  Hoiatus: muudatuste andmeallikas on perioodi algusest vanem
+                  {s.changes.historyGeneratedAt
+                    ? ` (viimati genereeritud ${s.changes.historyGeneratedAt.slice(0, 10).split("-").reverse().join(".")})`
+                    : ""} — 0 muudatust ei tõesta, et muudatusi siiski ei tehtud.
+                </p>
+              )}
+            </>
           ) : changesSummaryHtml ? (
             /* LLM kliendikeelne kokkuvõte, sanitized via escapeHtml in markdownToHtml */
             <div dangerouslySetInnerHTML={{ __html: changesSummaryHtml }} />
@@ -811,6 +821,11 @@ export default function ReportDetailPage() {
                   Päringute aken: {s.forms.window.start} – {s.forms.window.end} (kõik päringud kuni raporti koostamiseni; Google&apos;i statistika lõppeb ~2 päeva varem).
                 </p>
               )}
+              {(s.forms.current.contactOnly ?? 0) > 0 && (
+                <p className="text-[15px] text-[#5a6474] mb-2">
+                  Kontaktpäringutest {s.forms.current.contactOnly} on ainult kontaktandmete jätmised (ilma teenuse kirjelduseta) — ei ole hinnapäringud.
+                </p>
+              )}
               {formsExcluded && (
                 <p className="text-[13px] text-[#5a6474] mb-2">{formsExcluded}</p>
               )}
@@ -837,6 +852,7 @@ export default function ReportDetailPage() {
                           <span className={`inline-block text-[12px] font-bold rounded-lg px-2 py-0.5 ${l.maintenance === "yes" ? "bg-green-100 text-green-700" : l.maintenance === "likely" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-[#5a6474]"}`}>
                             {l.maintenance === "yes" ? "Regulaarne hooldus" : l.maintenance === "likely" ? "Tõenäoliselt regulaarne" : "Ühekordne/muu"}
                             {l.maintenance !== "no" && l.serviceKind === "outdoor" ? " · välikoristus" : ""}
+                            {l.contactOnly ? " · ainult kontaktandmed" : ""}
                           </span>
                         </td>
                         <td className="py-2 pr-3 text-[#4a5568]">{l.viaAds ? "Google Ads" : l.source ? l.source : "–"}</td>

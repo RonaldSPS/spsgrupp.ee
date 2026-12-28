@@ -126,7 +126,8 @@
         "ctaUrl": "https://spsgrupp.ee/koristusteenus/hoolduskoristus/",
         "photoIdea": "puhas kontori sisevaade"
       },
-      "photoTask": null
+      "photoTask": null,
+      "done": "avaldatud 28.12.2026 (gbp-post.ts) koos CTA-ga „Lisateave“ → /koristusteenus/hoolduskoristus/; viimane postitus enne seda oli 27.11.2026 (07.12, 14.12 ja 21.12 kalendrinädalad jäid avaldamata)"
     },
     {
       "weekStart": "2027-01-04",
