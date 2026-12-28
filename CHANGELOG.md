@@ -135,6 +135,7 @@ GBP redigeerimisdialoog avatakse „Teenuste muutmine" nupust; teenuste loend tu
   - pärast esimest lõiku lisatud nähtav CTA: „Otsid hoolduskoristuse pakkumist? Vaata hoolduskoristuse teenust, hinda ja sagedust või küsi tasuta objekti ülevaatust." (lingid `/koristusteenus/hoolduskoristus/` ja `/kontakt/#pakkumine`).
   - parandatud kirjaviiga „Lepingueline" → „Lepinguline".
   - kontrollitud: `posts.generated.ts` 521 rida enne ja pärast, muutus ainult post-9003 `contentHtml` rida.
+  - **Live-overlay märkus (28.12.2026, hiljem):** live blogi loeb `blog_edits` tabelist DB contentHtml override'i (10.11.2026 kirje), mis kirjutas prepared JSON-i üle ja jättis CTA esialgu live'is näitamata. CTA lisati ka Supabase `blog_edits` rea 9003 `content_html`-i (4676 → 4902 märki) ja ISR-i järel kinnitati live lehel. Prepared JSON ja DB on nüüd selle postituse osas kooskõlas (DB kirje on muus osas admini versioon).
 - `app/(et)/blog/page.tsx`: blogi avalehele juurutatud lühike lingirea „Otsid kohe teenust? Vaata hoolduskoristust, kontori koristust või kõiki puhastusteenuseid." (GSC-s oli `/blog/` maandujaks „hoolduskoristus", „koristusteenused", „koristusteenused tallinnas" päringutele).
 
 ### Punkt 4 — ET AI-nähtavus
